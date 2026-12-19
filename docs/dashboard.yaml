@@ -1,0 +1,191 @@
+# TrackSince example dashboard (one person: "Niclas", habits Water, Stretch and Sugar)
+#
+# How to use:
+#   1. Settings -> Dashboards -> Add dashboard -> New dashboard from scratch (e.g. "Habits").
+#   2. Open it, three dots -> Edit dashboard -> three dots -> Raw configuration editor.
+#   3. Replace everything with this file, then rename the entity ids (see below) and save.
+#
+# Entity ids depend on NAMES. Home Assistant builds them as <device name>_<entity name>:
+#   * person "Niclas"   -> sensor.niclas_total_score, sensor.niclas_level,
+#                          todo.niclas_today, calendar.niclas_history
+#   * habit "Water"     -> sensor.water_days_since, sensor.water_today_progress,
+#                          sensor.water_points, button.water_done, button.water_plus_one, ...
+# If your person or habits have other names (or you use Swedish, where e.g. "Days since" becomes
+# "Dagar sedan"), the ids differ. Find yours under Settings -> Devices & services -> TrackSince ->
+# the habit's device, or Developer tools -> States (filter on the habit name), then search and
+# replace here: niclas -> your person, water/stretch/sugar -> your habits.
+# A habit that does not exist (e.g. no daily target -> no "plus_one" button) must be removed.
+#
+# Built-in cards only: heading, todo-list, tile (with the "button" feature), history-graph,
+# calendar. Layout: sections view, which lets you drag the cards around afterwards.
+title: Habits
+views:
+  - title: Habits
+    path: habits
+    type: sections
+    max_columns: 3
+    sections:
+      # ---- Overview: score, level and the Today list --------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Niclas
+            icon: mdi:trophy
+            badges:
+              - type: entity
+                entity: sensor.niclas_total_score   # Total score
+              - type: entity
+                entity: sensor.niclas_level         # Level
+          - type: tile
+            entity: sensor.niclas_total_score
+            name: Total score
+            icon: mdi:star
+            vertical: true
+          - type: tile
+            entity: sensor.niclas_level
+            name: Level
+            icon: mdi:medal
+            vertical: true
+          # The "Today" list: tick an item to log it, untick to undo. item_tap_action: toggle
+          # makes a tap tick the item instead of opening the edit dialog.
+          - type: todo-list
+            entity: todo.niclas_today
+            title: Today
+            hide_create: true               # items cannot be added by hand
+            item_tap_action: toggle
+
+      # ---- Water: numeric good habit (daily target in glasses) -----------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Water
+            icon: mdi:cup-water
+          - type: tile
+            entity: sensor.water_today_progress
+            name: Today
+          - type: tile
+            entity: sensor.water_days_since
+            name: Days since
+          # One tile per button; the "button" feature draws a press button on the tile.
+          - type: tile
+            entity: button.water_plus_one
+            name: Add one
+            features_position: inline
+            features:
+              - type: button
+                action_name: "+1"
+          - type: tile
+            entity: button.water_done
+            name: Whole target
+            features_position: inline
+            features:
+              - type: button
+                action_name: Done
+          - type: tile
+            entity: button.water_rest
+            name: Rest day
+            features_position: inline
+            features:
+              - type: button
+                action_name: Rest
+
+      # ---- Stretch: good habit --------------------------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Stretch
+            icon: mdi:yoga
+          - type: tile
+            entity: sensor.stretch_status       # OK / Due / Overdue / Rest day
+            name: Status
+            state_content:
+              - state
+              - description                     # e.g. "Due today"
+          - type: tile
+            entity: sensor.stretch_days_since
+            name: Days since
+          - type: tile
+            entity: button.stretch_done
+            name: Done
+            features_position: inline
+            features:
+              - type: button
+                action_name: Done
+          - type: tile
+            entity: button.stretch_rest
+            name: Rest day
+            features_position: inline
+            features:
+              - type: button
+                action_name: Rest
+          - type: tile
+            entity: button.stretch_undo_today
+            name: Undo today
+            features_position: inline
+            features:
+              - type: button
+                action_name: Undo
+
+      # ---- Sugar: bad habit (counts clean days) ---------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Sugar
+            icon: mdi:candy-off
+          - type: tile
+            entity: sensor.sugar_clean_run      # clean days since the last slip
+            name: Clean days
+          - type: tile
+            entity: sensor.sugar_status
+            name: Status
+          - type: tile
+            entity: button.sugar_slipped
+            name: Slipped
+            color: red
+            features_position: inline
+            features:
+              - type: button
+                action_name: Slipped
+          - type: tile
+            entity: button.sugar_undo_today
+            name: Undo today
+            features_position: inline
+            features:
+              - type: button
+                action_name: Undo
+
+      # ---- Trends and history ---------------------------------------------------------------
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: Trends
+            icon: mdi:chart-line
+          # Days since / clean days over the last week. Rest days do not reset "days since",
+          # so a drop to 0 means the habit was done (good) or slipped (bad).
+          - type: history-graph
+            title: Days since / clean days
+            hours_to_show: 168
+            entities:
+              - entity: sensor.water_days_since
+                name: Water
+              - entity: sensor.stretch_days_since
+                name: Stretch
+              - entity: sensor.sugar_clean_run
+                name: Sugar
+          - type: history-graph
+            title: Points
+            hours_to_show: 168
+            entities:
+              - entity: sensor.water_points
+                name: Water
+              - entity: sensor.stretch_points
+                name: Stretch
+              - entity: sensor.sugar_points
+                name: Sugar
+          # History: done days (check), rest days (zzz) and slips (cross).
+          - type: calendar
+            title: History
+            initial_view: dayGridMonth
+            entities:
+              - calendar.niclas_history

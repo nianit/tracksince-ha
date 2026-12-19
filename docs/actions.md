@@ -179,25 +179,8 @@ with days already clean fires every level it passes at once, lowest first.
 | `day` | The day the badge was awarded, ISO date. |
 | `bonus` | Bonus points of this badge: points per day × level ÷ 2, rounded half up. |
 
-Example: flash a light for a new badge.
-
-```yaml
-automation:
-  - alias: Celebrate a milestone
-    triggers:
-      - trigger: event
-        event_type: tracksince_milestone
-    conditions:
-      - condition: template
-        value_template: "{{ trigger.event.data.level >= 30 }}"
-    actions:
-      - action: light.turn_on
-        target:
-          entity_id: light.living_room
-        data:
-          flash: long
-          color_name: gold
-```
+Examples (flash a light for a new badge, morning summary, NFC tag) are in
+[automations.md](automations.md).
 
 ### Automation example
 

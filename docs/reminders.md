@@ -79,9 +79,10 @@ habit's `tag` to the phones, so a reminder disappears after you log from the das
 * Home Assistant must be able to reach the phone's push service. Reminders are sent by Home Assistant
   at the time; a phone that is offline gets them when it reconnects, if the push service still holds
   them.
-* iOS: `data.actions` buttons are an Android feature. iOS needs action categories configured in the
-  Companion app, which TrackSince does not do, so on iOS the notification itself is shown but the
-  buttons are not. (This was not tested on a device.)
+* iOS: the Companion app documentation describes actionable notifications (`data.actions` with an
+  `action` id and a `title` per button) for both Android and iOS, so the buttons should work there
+  too; TrackSince only uses those two common keys and keeps to three buttons. **Tested on Android
+  only; iOS is untested.** (Source: the Companion app's *Actionable notifications* page.)
 
 ## Tests
 
