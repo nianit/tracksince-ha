@@ -1,0 +1,111 @@
+log:
+  target:
+    device:
+      integration: tracksince
+    entity:
+      integration: tracksince
+  fields:
+    day:
+      required: false
+      example: "2026-12-18"
+      selector:
+        date:
+    value:
+      required: false
+      example: 3
+      selector:
+        number:
+          min: 0
+          max: 100000
+          mode: box
+
+rest:
+  target:
+    device:
+      integration: tracksince
+    entity:
+      integration: tracksince
+  fields:
+    day:
+      required: false
+      example: "2026-12-18"
+      selector:
+        date:
+
+slip:
+  target:
+    device:
+      integration: tracksince
+    entity:
+      integration: tracksince
+  fields:
+    day:
+      required: false
+      example: "2026-12-18"
+      selector:
+        date:
+    trigger:
+      required: false
+      example: "Stress"
+      selector:
+        text:
+    note:
+      required: false
+      example: "Long day at work"
+      selector:
+        text:
+          multiline: true
+
+undo:
+  target:
+    device:
+      integration: tracksince
+    entity:
+      integration: tracksince
+  fields:
+    day:
+      required: false
+      example: "2026-12-18"
+      selector:
+        date:
+
+add_value:
+  target:
+    device:
+      integration: tracksince
+    entity:
+      integration: tracksince
+  fields:
+    amount:
+      required: false
+      default: 1
+      example: 2
+      selector:
+        number:
+          min: -100000
+          max: 100000
+          step: any
+          mode: box
+    day:
+      required: false
+      example: "2026-12-18"
+      selector:
+        date:
+
+get_history:
+  target:
+    device:
+      integration: tracksince
+    entity:
+      integration: tracksince
+  fields:
+    start:
+      required: false
+      example: "2026-12-01"
+      selector:
+        date:
+    end:
+      required: false
+      example: "2026-12-31"
+      selector:
+        date:

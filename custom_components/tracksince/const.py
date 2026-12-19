@@ -17,3 +17,15 @@ SAVE_DELAY_SECONDS = 1
 
 # The nightly refresh runs a few seconds after midnight so the new day is certain to have begun.
 MIDNIGHT_REFRESH_SECOND = 5
+
+# Events fired on the Home Assistant bus
+EVENT_LOGGED = "tracksince_logged"
+# Reserved for the milestone phase (not fired yet).
+EVENT_MILESTONE = "tracksince_milestone"
+
+# What happened to a habit day; the ``action`` of the logged event.
+ACTION_DONE = "done"
+ACTION_REST = "rest"
+ACTION_SLIP = "slip"
+ACTION_UNDO = "undo"
+ACTION_VALUE = "value"

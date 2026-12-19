@@ -217,6 +217,30 @@
     },
     "todo_not_editable": {
       "message": "Vanor kan inte läggas till eller tas bort i den här listan. Lägg till eller ändra vanor på TrackSince-integrationens sida."
+    },
+    "target_required": {
+      "message": "Välj en TrackSince-vana som mål: en vanans enhet eller någon av dess entiteter."
+    },
+    "target_not_a_habit": {
+      "message": "\"{target}\" är ingen TrackSince-vana. Välj en vanas enhet eller någon av dess entiteter."
+    },
+    "good_habits_only": {
+      "message": "Åtgärden \"{action}\" gäller bara bra vanor, och \"{habit}\" är en dålig vana."
+    },
+    "bad_habits_only": {
+      "message": "Åtgärden \"{action}\" gäller bara dåliga vanor, och \"{habit}\" är en bra vana."
+    },
+    "not_numeric": {
+      "message": "\"{habit}\" har inget dagligt mål och kan därför inte ta emot ett antal. Lägg först till ett mål på vanan."
+    },
+    "day_in_future": {
+      "message": "Dagen {day} ligger i framtiden."
+    },
+    "day_before_start": {
+      "message": "\"{habit}\" har följts sedan {start}, så {day} är för tidigt."
+    },
+    "invalid_range": {
+      "message": "Startdatumet får inte vara efter slutdatumet."
     }
   },
   "selector": {
@@ -242,6 +266,88 @@
         "4": "Fredag",
         "5": "Lördag",
         "6": "Söndag"
+      }
+    }
+  },
+  "services": {
+    "log": {
+      "name": "Logga en vana",
+      "description": "Markera en bra vana som gjord en dag. En vana med dagligt mål får hela målet, eller det antal som anges i Värde.",
+      "fields": {
+        "day": {
+          "name": "Dag",
+          "description": "Dagen som ska loggas. Standard är idag; den får inte ligga i framtiden."
+        },
+        "value": {
+          "name": "Värde",
+          "description": "Antal för dagen, för vanor med dagligt mål. Lämna tomt för att logga hela målet."
+        }
+      }
+    },
+    "rest": {
+      "name": "Ta en vilodag",
+      "description": "Markera en dag som vilodag för en bra vana. En vilodag ersätter det som är loggat den dagen och bryter inte serien.",
+      "fields": {
+        "day": {
+          "name": "Dag",
+          "description": "Dagen som ska vara vilodag. Standard är idag; den får inte ligga i framtiden."
+        }
+      }
+    },
+    "slip": {
+      "name": "Logga ett halkande",
+      "description": "Logga att en dålig vana inträffade en dag, om du vill med vad som utlöste den och en anteckning.",
+      "fields": {
+        "day": {
+          "name": "Dag",
+          "description": "Dagen för halkandet. Standard är idag; den får inte ligga i framtiden eller före vanans startdag."
+        },
+        "trigger": {
+          "name": "Utlösare",
+          "description": "Vad som ledde till halkandet, till exempel stress."
+        },
+        "note": {
+          "name": "Anteckning",
+          "description": "Fri text om halkandet."
+        }
+      }
+    },
+    "undo": {
+      "name": "Ångra en dag",
+      "description": "Ta bort det som är loggat en dag: gjort, ett antal, en vilodag eller ett halkande.",
+      "fields": {
+        "day": {
+          "name": "Dag",
+          "description": "Dagen som ska rensas. Standard är idag."
+        }
+      }
+    },
+    "add_value": {
+      "name": "Lägg till antal",
+      "description": "Lägg till på antalet för en vana med dagligt mål, till exempel ett glas vatten till. Ett negativt antal drar ifrån.",
+      "fields": {
+        "amount": {
+          "name": "Antal",
+          "description": "Hur mycket som ska läggas till. Standard är 1."
+        },
+        "day": {
+          "name": "Dag",
+          "description": "Dagen som ska ökas. Standard är idag; den får inte ligga i framtiden."
+        }
+      }
+    },
+    "get_history": {
+      "name": "Hämta historik",
+      "description": "Returnerar de loggade dagarna och aktuella värden (dagar sedan, status, serie, bäst och poäng) för de valda vanorna.",
+      "fields": {
+        "start": {
+          "name": "Från",
+          "description": "Första dagen som tas med. Standard är historikens början."
+        },
+        "end": {
+          "name": "Till",
+          "description": "Sista dagen som tas med. Standard är historikens slut."
+        }
       }
     }
   }

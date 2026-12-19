@@ -6,10 +6,12 @@ one config subentry per habit. UI texts are available in English and Swedish.
 
 ## Status
 
-**Phase 3 – entities.** Every habit is a device with sensors (days since, status, streak, best,
+**Phase 4 – actions and events.** Every habit is a device with sensors (days since, status, streak, best,
 progress, points) and buttons (done, rest, +1, undo, slipped); every person has score and level
-sensors, a **Today** to-do list and a **history calendar**. Actions, reminders, milestone events
-and the dashboard come in the next phases. See [docs/entities.md](docs/entities.md).
+sensors, a **Today** to-do list and a **history calendar**. Habits can be logged from automations
+and scripts with the `tracksince.*` **actions**, and every change fires a `tracksince_logged`
+event. Reminders, milestone events and the dashboard come in the next phases. See
+[docs/entities.md](docs/entities.md) and [docs/actions.md](docs/actions.md).
 
 * **Phase 1 – pure logic.** The habit rules (schedules, rest days, streaks, scoring, milestones,
   stats, bad-habit tracking, reminder times, English/Swedish status texts) are pure Python in
@@ -20,6 +22,8 @@ and the dashboard come in the next phases. See [docs/entities.md](docs/entities.
   [docs/architecture.md](docs/architecture.md).
 * **Phase 3 – entities.** Habit sensors and buttons, person score and level, the Today to-do list
   and the history calendar, all in English and Swedish. See [docs/entities.md](docs/entities.md).
+* **Phase 4 – actions and events.** `tracksince.log`, `rest`, `slip`, `undo`, `add_value` and
+  `get_history`, plus the `tracksince_logged` event. See [docs/actions.md](docs/actions.md).
 
 ## Add a person and habits
 
@@ -47,6 +51,44 @@ and the dashboard come in the next phases. See [docs/entities.md](docs/entities.
   them from a notification.
 * **History:** the person's **History** calendar shows done days (✓), rest days (💤) and slips (✕).
 * Archived habits have no entities; their history stays in the calendar and in the score.
+
+## Actions and events
+
+Every action targets a habit: choose the habit's **device** or any of its **entities**. Days
+default to today and can never be in the future.
+
+| Action | What it does | Fields |
+|---|---|---|
+| `tracksince.log` | Good habit done (a numeric habit gets its full target) | `day`, `value` |
+| `tracksince.rest` | Good habit: rest day | `day` |
+| `tracksince.slip` | Bad habit: log a slip | `day`, `trigger`, `note` |
+| `tracksince.undo` | Remove whatever is logged on the day | `day` |
+| `tracksince.add_value` | Numeric habit: add an amount (default 1) | `amount`, `day` |
+| `tracksince.get_history` | Return days, status, streak and points (response data) | `start`, `end` |
+
+```yaml
+action: tracksince.log
+target:
+  entity_id: button.stretch_done   # or device_id: <the habit's device>
+data:
+  day: "2026-12-18"        # optional
+```
+
+Whenever a habit day changes, by a button, the to-do list or an action, TrackSince fires
+**`tracksince_logged`** with `entry_id`, `person`, `habit_id`, `habit_name`, `kind`, `action`
+(`done`, `rest`, `slip`, `undo` or `value`), `day` and, for numeric habits, `value`:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: tracksince_logged
+    event_data:
+      kind: bad
+      action: slip
+```
+
+All fields, errors, response format and automation examples are in
+[docs/actions.md](docs/actions.md).
 
 Data is saved in `.storage/tracksince.<entry_id>` (history) and in the config entry (settings and
 habit definitions); both are included in Home Assistant backups. Removing a person deletes their
@@ -86,4 +128,5 @@ hacs.json                       HACS metadata
 docs/rules.md                   the habit rules as implemented
 docs/architecture.md            entries, subentries, store, runtime and entities
 docs/entities.md                every entity: id example, meaning, when it exists
+docs/actions.md                 the tracksince.* actions and the tracksince_logged event
 ```

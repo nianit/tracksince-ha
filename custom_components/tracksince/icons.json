@@ -66,5 +66,25 @@
         "default": "mdi:calendar-check"
       }
     }
+  },
+  "services": {
+    "log": {
+      "service": "mdi:check"
+    },
+    "rest": {
+      "service": "mdi:sleep"
+    },
+    "slip": {
+      "service": "mdi:close-circle-outline"
+    },
+    "undo": {
+      "service": "mdi:undo"
+    },
+    "add_value": {
+      "service": "mdi:plus-circle-outline"
+    },
+    "get_history": {
+      "service": "mdi:history"
+    }
   }
 }

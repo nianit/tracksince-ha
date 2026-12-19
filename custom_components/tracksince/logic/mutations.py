@@ -52,3 +52,16 @@ def add_one(h: Habit, day: date, now: datetime) -> Habit:
 def undo_day(h: Habit, day: date, now: datetime) -> Habit:
     """Remove whatever is logged on the day (done, amount, rest day or slip)."""
     return toggle_day(h, day, now) if day in h.entries else h
+
+
+def record_slip(
+    h: Habit, day: date, now: datetime, trigger: str | None = None, note: str | None = None
+) -> Habit:
+    """Bad habit: log a slip with an optional trigger and note.
+
+    Without a trigger or note this is :func:`mark_slip` (an existing slip is kept as it is). With
+    either, the day's slip is written again so the trigger and note are added or updated.
+    """
+    if not (trigger or "").strip() and not (note or "").strip():
+        return mark_slip(h, day, now)
+    return log_slip(h, day, now, trigger, note)

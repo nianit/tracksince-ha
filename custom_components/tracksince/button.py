@@ -10,7 +10,14 @@ from homeassistant.components.button import ButtonEntity, ButtonEntityDescriptio
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import SUBENTRY_HABIT
+from .const import (
+    ACTION_DONE,
+    ACTION_REST,
+    ACTION_SLIP,
+    ACTION_UNDO,
+    ACTION_VALUE,
+    SUBENTRY_HABIT,
+)
 from .entity import TrackSinceHabitEntity
 from .logic.models import Habit
 from .logic.mutations import add_one, mark_done, mark_rest, mark_slip, undo_day
@@ -27,15 +34,27 @@ class HabitButtonDescription(ButtonEntityDescription):
     """A button that applies ``mutate(habit, today, now)`` to its habit."""
 
     mutate: Mutation
+    action: str
 
 
-_DONE = HabitButtonDescription(key="done", translation_key="done", mutate=mark_done)
-_REST = HabitButtonDescription(
-    key="rest", translation_key="rest", mutate=lambda habit, today, now: mark_rest(habit, today)
+_DONE = HabitButtonDescription(
+    key="done", translation_key="done", mutate=mark_done, action=ACTION_DONE
 )
-_PLUS_ONE = HabitButtonDescription(key="plus_one", translation_key="plus_one", mutate=add_one)
-_UNDO = HabitButtonDescription(key="undo_today", translation_key="undo_today", mutate=undo_day)
-_SLIPPED = HabitButtonDescription(key="slipped", translation_key="slipped", mutate=mark_slip)
+_REST = HabitButtonDescription(
+    key="rest",
+    translation_key="rest",
+    mutate=lambda habit, today, now: mark_rest(habit, today),
+    action=ACTION_REST,
+)
+_PLUS_ONE = HabitButtonDescription(
+    key="plus_one", translation_key="plus_one", mutate=add_one, action=ACTION_VALUE
+)
+_UNDO = HabitButtonDescription(
+    key="undo_today", translation_key="undo_today", mutate=undo_day, action=ACTION_UNDO
+)
+_SLIPPED = HabitButtonDescription(
+    key="slipped", translation_key="slipped", mutate=mark_slip, action=ACTION_SLIP
+)
 
 
 def habit_button_descriptions(habit: Habit) -> list[HabitButtonDescription]:
@@ -91,4 +110,6 @@ class TrackSinceHabitButton(TrackSinceHabitEntity, ButtonEntity):
         runtime.async_update_habit(
             self.subentry_id,
             lambda habit: self.entity_description.mutate(habit, now.date(), now),
+            action=self.entity_description.action,
+            day=now.date(),
         )

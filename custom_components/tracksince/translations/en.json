@@ -217,6 +217,30 @@
     },
     "todo_not_editable": {
       "message": "Habits cannot be added to or removed from this list. Add or edit habits on the TrackSince integration page."
+    },
+    "target_required": {
+      "message": "Choose a TrackSince habit as the target: a habit device or one of its entities."
+    },
+    "target_not_a_habit": {
+      "message": "\"{target}\" is not a TrackSince habit. Choose a habit device or one of its entities."
+    },
+    "good_habits_only": {
+      "message": "The action \"{action}\" is only for good habits, and \"{habit}\" is a bad habit."
+    },
+    "bad_habits_only": {
+      "message": "The action \"{action}\" is only for bad habits, and \"{habit}\" is a good habit."
+    },
+    "not_numeric": {
+      "message": "\"{habit}\" has no daily target, so it cannot take an amount. Add a target to the habit first."
+    },
+    "day_in_future": {
+      "message": "The day {day} is in the future."
+    },
+    "day_before_start": {
+      "message": "\"{habit}\" has been tracked since {start}, so {day} is too early."
+    },
+    "invalid_range": {
+      "message": "The start date must not be after the end date."
     }
   },
   "selector": {
@@ -242,6 +266,88 @@
         "4": "Friday",
         "5": "Saturday",
         "6": "Sunday"
+      }
+    }
+  },
+  "services": {
+    "log": {
+      "name": "Log a habit",
+      "description": "Mark a good habit as done on a day. A habit with a daily target gets its full target, or the amount given in Value.",
+      "fields": {
+        "day": {
+          "name": "Day",
+          "description": "The day to log. Defaults to today; it cannot be in the future."
+        },
+        "value": {
+          "name": "Value",
+          "description": "Amount for the day, for habits with a daily target. Leave empty to log the full target."
+        }
+      }
+    },
+    "rest": {
+      "name": "Take a rest day",
+      "description": "Mark a day as a rest day for a good habit. A rest day replaces anything logged on that day and does not break the streak.",
+      "fields": {
+        "day": {
+          "name": "Day",
+          "description": "The day to rest. Defaults to today; it cannot be in the future."
+        }
+      }
+    },
+    "slip": {
+      "name": "Log a slip",
+      "description": "Log that a bad habit happened on a day, optionally with what triggered it and a note.",
+      "fields": {
+        "day": {
+          "name": "Day",
+          "description": "The day of the slip. Defaults to today; it cannot be in the future or before the habit was started."
+        },
+        "trigger": {
+          "name": "Trigger",
+          "description": "What led to the slip, for example stress."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Free text about the slip."
+        }
+      }
+    },
+    "undo": {
+      "name": "Undo a day",
+      "description": "Remove whatever is logged on a day: done, an amount, a rest day or a slip.",
+      "fields": {
+        "day": {
+          "name": "Day",
+          "description": "The day to clear. Defaults to today."
+        }
+      }
+    },
+    "add_value": {
+      "name": "Add an amount",
+      "description": "Add to the amount of a habit with a daily target, for example one more glass of water. A negative amount subtracts.",
+      "fields": {
+        "amount": {
+          "name": "Amount",
+          "description": "How much to add. Defaults to 1."
+        },
+        "day": {
+          "name": "Day",
+          "description": "The day to add to. Defaults to today; it cannot be in the future."
+        }
+      }
+    },
+    "get_history": {
+      "name": "Get history",
+      "description": "Return the logged days and current numbers (days since, status, streak, best and points) for the chosen habits.",
+      "fields": {
+        "start": {
+          "name": "From",
+          "description": "First day to include. Defaults to the beginning of the history."
+        },
+        "end": {
+          "name": "To",
+          "description": "Last day to include. Defaults to the end of the history."
+        }
       }
     }
   }

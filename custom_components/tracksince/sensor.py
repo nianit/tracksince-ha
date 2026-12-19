@@ -32,7 +32,7 @@ PARALLEL_UPDATES = 0
 STATUS_OPTIONS = ["ok", "due", "overdue", "slipped", "rest"]
 
 
-def _status(habit: Habit, today: date) -> str:
+def habit_status(habit: Habit, today: date) -> str:
     """The logic status plus ``rest`` for a good habit that has a rest day today."""
     if habit.kind == "good" and is_skip(habit, today):
         return "rest"
@@ -65,7 +65,7 @@ _STATUS = HabitSensorDescription(
     translation_key="status",
     device_class=SensorDeviceClass.ENUM,
     options=STATUS_OPTIONS,
-    value_fn=_status,
+    value_fn=habit_status,
 )
 _POINTS = HabitSensorDescription(
     key="points",

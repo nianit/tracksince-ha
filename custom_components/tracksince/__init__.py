@@ -10,6 +10,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN, SUBENTRY_HABIT
 from .runtime import TrackSinceConfigEntry, TrackSinceRuntime
+from .services import async_setup_services
 from .store import TrackSinceStore
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -23,7 +24,8 @@ PLATFORMS: list[Platform] = [
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up the TrackSince integration."""
+    """Set up the TrackSince integration: register the actions once."""
+    async_setup_services(hass)
     return True
 
 

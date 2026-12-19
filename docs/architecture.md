@@ -62,7 +62,8 @@ ConfigEntry[TrackSinceRuntime]`).
 * `today()` / `now()`: local date and time from `homeassistant.util.dt`.
 * `async_update_habit(subentry_id, fn)`: applies a pure logic mutation (for example
   `lambda h: toggle_day(h, today, now)`), awards new milestones, saves with `async_delay_save`
-  (1 s) and calls the listeners.
+  (1 s) and calls the listeners. With `action=` (and `day=`) it also fires `tracksince_logged`
+  when that day's entry really changed (see Actions and events).
 * `async_add_listener(cb) -> unsubscribe`: entities subscribe to refresh (see Entities).
 * Midnight: `async_track_time_change(hour=0, minute=0, second=5)` awards milestones that clean runs
   reached and notifies the listeners, so statuses change with the new day.
@@ -103,6 +104,32 @@ list is in [entities.md](entities.md).
   enum and `exceptions`); `icons.json` has an icon per key and per status state. The days-since
   sensor uses the habit's own icon.
 
+## Actions and events
+
+`services.py` registers the actions once, in `async_setup_services(hass)` called from the
+integration's `async_setup` (so they exist before any entry is loaded). The schemas use `probatio`
+with `cv.TARGET_SERVICE_FIELDS`; `services.yaml` describes the fields for the UI (target selectors
+are limited to this integration) and names and descriptions live in the translations.
+
+* **Target resolution** (`_resolve_targets`): a `device_id` goes through
+  `helpers.service.async_get_device_and_config_entry`, and the `(tracksince, <subentry_id>)`
+  identifier gives the habit; an `entity_id` goes through the entity registry
+  (`config_entry_id` + `config_subentry_id`). Person devices/entities, other integrations'
+  devices/entities, unknown ids, archived habits and unloaded entries raise a translated
+  `ServiceValidationError`. Area, floor and label targets are not expanded.
+* **Validate first, then apply:** every targeted habit is checked (kind, numeric, day not in the
+  future, bad-habit day not before the start via `logic.schedule.can_log`) before any is changed,
+  so a multi-target call is all or nothing.
+* **Mutations** are the pure functions in `logic/mutations.py` and `logic/schedule.py`
+  (`mark_done`, `set_value`, `mark_rest`, `record_slip`, `undo_day`, `add_value`), applied through
+  `runtime.async_update_habit`.
+* **Events:** `async_update_habit(..., action=, day=)` fires `tracksince_logged` after the change
+  is stored, only if the entry of that day differs from before (so repeated presses and undoing an
+  empty day are silent). Buttons and the to-do list pass their action too, so every route fires it.
+  `tracksince_milestone` is reserved for phase 6 and not fired yet.
+* **`get_history`** is registered with `SupportsResponse.ONLY` and builds its answer from
+  `logic/history.py` plus the same logic functions the sensors use.
+
 ## Data flow
 
 ```
@@ -113,7 +140,7 @@ config flow ──► entry (name, options)         subentry flow ──► sube
                                           ▼
                               TrackSinceRuntime.habits  (logic Habit objects)
                                           ▲  │
-   buttons / to-do / actions (later) ─────┘  └──► listeners ──► entities refresh
+   buttons / to-do / actions ─────────────┘  └──► listeners ──► entities refresh
                           async_update_habit ──► Store (delayed save)
 ```
 

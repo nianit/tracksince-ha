@@ -8,6 +8,7 @@ from custom_components.tracksince.logic.mutations import (
     mark_done,
     mark_rest,
     mark_slip,
+    record_slip,
     undo_day,
 )
 from custom_components.tracksince.logic.schedule import is_done, is_skip, is_slip, value_on
@@ -68,3 +69,19 @@ def test_undo_day_removes_the_entry_and_ignores_empty_days() -> None:
     assert TODAY not in undone.entries
     assert ago(1) in undone.entries
     assert undo_day(undone, TODAY, NOW) is undone
+
+
+def test_record_slip_without_details_keeps_an_existing_slip() -> None:
+    habit = make_habit(kind="bad", entries={TODAY: Entry(trigger="Stress")})
+    assert record_slip(habit, TODAY, NOW) is habit
+    assert is_slip(record_slip(make_habit(kind="bad"), TODAY, NOW), TODAY)
+    assert record_slip(habit, TODAY, NOW, trigger="  ", note="") is habit
+
+
+def test_record_slip_adds_trigger_and_note_to_a_slip() -> None:
+    habit = make_habit(kind="bad", entries={ago(1): Entry()})
+    slipped = record_slip(habit, ago(1), NOW, trigger=" Stress ", note="Long day")
+    entry = slipped.entries[ago(1)]
+    assert (entry.trigger, entry.note, entry.at) == ("Stress", "Long day", None)
+    today_slip = record_slip(habit, TODAY, NOW, note="Late")
+    assert today_slip.entries[TODAY].at == NOW

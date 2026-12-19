@@ -27,15 +27,19 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    ACTION_DONE,
+    ACTION_VALUE,
     CONF_NAME,
     CONF_NOTIFY_DEVICES,
     CONF_PERSON,
+    EVENT_LOGGED,
     MIDNIGHT_REFRESH_SECOND,
     SAVE_DELAY_SECONDS,
     SUBENTRY_HABIT,
 )
 from .logic.milestones import Award, award_milestones, new_awards
 from .logic.models import Habit, habit_from_dicts, history_to_dict
+from .logic.schedule import is_numeric, value_on
 from .store import TrackSinceStore
 
 _LOGGER = logging.getLogger(__name__)
@@ -163,10 +167,21 @@ class TrackSinceRuntime:
     # ---------- Writing ----------
 
     @callback
-    def async_update_habit(self, subentry_id: str, mutate: Callable[[Habit], Habit]) -> Habit:
+    def async_update_habit(
+        self,
+        subentry_id: str,
+        mutate: Callable[[Habit], Habit],
+        *,
+        action: str | None = None,
+        day: date | None = None,
+    ) -> Habit:
         """Apply a pure ``logic`` mutation to a habit, award milestones, save and notify.
 
         Example: ``runtime.async_update_habit(sid, lambda h: toggle_day(h, today, now))``.
+
+        Pass ``action`` (one of the ``ACTION_*`` constants) and ``day`` (default today) when the
+        mutation logs or removes a day: if that day's entry really changed, a
+        ``tracksince_logged`` event is fired. Every route (buttons, to-do list, actions) does so.
         """
         habit = self._habits.get(subentry_id)
         if habit is None:
@@ -180,7 +195,27 @@ class TrackSinceRuntime:
         self._async_handle_awards(new_awards([habit], [updated]))
         self._schedule_save()
         self._notify()
+        if action is not None:
+            logged_day = day or self.today()
+            if habit.entries.get(logged_day) != updated.entries.get(logged_day):
+                self._async_fire_logged(updated, action, logged_day)
         return updated
+
+    @callback
+    def _async_fire_logged(self, habit: Habit, action: str, day: date) -> None:
+        """Fire ``tracksince_logged`` for a change to one day of a habit."""
+        data: dict[str, Any] = {
+            "entry_id": self.entry.entry_id,
+            "person": self.name,
+            "habit_id": habit.id,
+            "habit_name": habit.name,
+            "kind": habit.kind,
+            "action": action,
+            "day": day.isoformat(),
+        }
+        if action in (ACTION_DONE, ACTION_VALUE) and is_numeric(habit):
+            data["value"] = value_on(habit, day)
+        self.hass.bus.async_fire(EVENT_LOGGED, data)
 
     def _store_habit(self, habit: Habit) -> None:
         self._habits[habit.id] = habit

@@ -18,7 +18,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import DOMAIN
+from .const import ACTION_DONE, ACTION_UNDO, DOMAIN
 from .entity import TrackSincePersonEntity
 from .logic.format import progress_text, status_text
 from .logic.models import Habit
@@ -89,9 +89,19 @@ class TrackSinceTodayList(TrackSincePersonEntity, TodoListEntity):
             )
         now = self.runtime.now()
         if item.status == TodoItemStatus.COMPLETED:
-            self.runtime.async_update_habit(habit.id, lambda h: mark_done(h, now.date(), now))
+            self.runtime.async_update_habit(
+                habit.id,
+                lambda h: mark_done(h, now.date(), now),
+                action=ACTION_DONE,
+                day=now.date(),
+            )
         elif item.status == TodoItemStatus.NEEDS_ACTION:
-            self.runtime.async_update_habit(habit.id, lambda h: undo_day(h, now.date(), now))
+            self.runtime.async_update_habit(
+                habit.id,
+                lambda h: undo_day(h, now.date(), now),
+                action=ACTION_UNDO,
+                day=now.date(),
+            )
 
     async def async_create_todo_item(self, item: TodoItem) -> None:
         raise self._not_editable()
