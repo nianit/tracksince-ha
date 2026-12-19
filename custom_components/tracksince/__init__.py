@@ -69,5 +69,7 @@ def _async_remove_archived_devices(hass: HomeAssistant, runtime: TrackSinceRunti
     for subentry_id, subentry in runtime.entry.subentries.items():
         if subentry.subentry_type != SUBENTRY_HABIT or not runtime.habits[subentry_id].archived:
             continue
-        if device := registry.async_get_device(identifiers={(DOMAIN, subentry_id)}):
+        if device := registry.async_get_device_by_identifier(
+            (DOMAIN, subentry_id), runtime.entry.entry_id
+        ):
             registry.async_remove_device(device.id)

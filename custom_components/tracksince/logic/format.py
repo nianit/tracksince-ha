@@ -130,7 +130,7 @@ def goal_text(s: Schedule, lang: Lang = "en") -> str:
 
 
 def format_duration(d: Duration) -> str:
-    """"12 d 4 h 37 min"; leading zero units are dropped ("4 h 37 min", "37 min")."""
+    """ "12 d 4 h 37 min"; leading zero units are dropped ("4 h 37 min", "37 min")."""
     if d.days > 0:
         return f"{d.days} d {d.hours} h {d.minutes} min"
     if d.hours > 0:
@@ -155,7 +155,7 @@ def format_money(amount: float, currency: str) -> str:
 
 
 def savings_text(h: Habit, currency: str, today: date, lang: Lang = "en") -> str:
-    """"Saved 420 kr · 14 h" ("Sparat ..." in Swedish), or '' when no cost or time is set."""
+    """ "Saved 420 kr · 14 h" ("Sparat ..." in Swedish), or '' when no cost or time is set."""
     s = savings(h, today)
     parts: list[str] = []
     if h.cost_per_day:

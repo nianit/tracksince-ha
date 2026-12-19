@@ -14,8 +14,19 @@ from homeassistant.helpers import entity_registry as er  # noqa: E402
 from homeassistant.util import slugify  # noqa: E402
 from pytest_homeassistant.common import MockConfigEntry  # noqa: E402
 
-from custom_components.tracksince.const import DOMAIN, SUBENTRY_HABIT  # noqa: E402
-from custom_components.tracksince.logic.models import Habit, definition_to_dict  # noqa: E402
+from custom_components.tracksince.const import (  # noqa: E402
+    DOMAIN,
+    STORAGE_MINOR_VERSION,
+    STORAGE_VERSION,
+    SUBENTRY_HABIT,
+)
+from custom_components.tracksince.logic.models import (  # noqa: E402
+    Habit,
+    definition_to_dict,
+    history_to_dict,
+)
+
+ENTRY_ID = "niclas_entry"
 
 
 @pytest.fixture(autouse=True)
@@ -32,10 +43,12 @@ async def unload_entries(hass: HomeAssistant) -> AsyncGenerator[None]:
 
 
 @pytest.fixture
-def make_entry(hass: HomeAssistant) -> Callable[..., MockConfigEntry]:
+def make_entry(hass: HomeAssistant, hass_storage: dict[str, Any]) -> Callable[..., MockConfigEntry]:
     """Create a person entry (added to hass, not set up).
 
-    ``habits`` are logic ``Habit`` objects whose ``id`` becomes the subentry id.
+    ``habits`` are logic ``Habit`` objects whose ``id`` becomes the subentry id. The definitions
+    go into the subentries; the history (``entries`` and ``milestones``) is seeded into the
+    Store, because that is where the integration keeps it.
     """
 
     def _make(habits: list[Habit] | None = None, **kwargs: Any) -> MockConfigEntry:
@@ -49,7 +62,17 @@ def make_entry(hass: HomeAssistant) -> Callable[..., MockConfigEntry]:
             }
             for habit in habits or []
         ]
+        entry_id = kwargs.pop("entry_id", ENTRY_ID)
+        if habits:
+            key = f"{DOMAIN}.{entry_id}"
+            hass_storage[key] = {
+                "version": STORAGE_VERSION,
+                "minor_version": STORAGE_MINOR_VERSION,
+                "key": key,
+                "data": {"habits": {habit.id: history_to_dict(habit) for habit in habits}},
+            }
         entry = MockConfigEntry(
+            entry_id=entry_id,
             domain=DOMAIN,
             title="Niclas",
             data={"name": "Niclas"},

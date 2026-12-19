@@ -101,11 +101,14 @@ async def test_each_habit_has_its_own_device(hass: HomeAssistant, make_entry, se
     entry = await setup_entry(make_entry([_good(today), _bad(today)]))
 
     registry = dr.async_get(hass)
-    habit_device = registry.async_get_device(identifiers={(DOMAIN, "good_id")})
+    habit_device = registry.async_get_device_by_identifier((DOMAIN, "good_id"), entry.entry_id)
     assert habit_device is not None
     assert habit_device.name == "Stretch"
-    assert registry.async_get_device(identifiers={(DOMAIN, "bad_id")}) is not None
-    assert registry.async_get_device(identifiers={(DOMAIN, entry.entry_id)}) is not None
+    assert registry.async_get_device_by_identifier((DOMAIN, "bad_id"), entry.entry_id) is not None
+    assert (
+        registry.async_get_device_by_identifier((DOMAIN, entry.entry_id), entry.entry_id)
+        is not None
+    )
 
 
 async def test_archived_habits_have_no_entities(
@@ -125,5 +128,8 @@ async def test_archived_habits_have_no_entities(
     registry = er.async_get(hass)
     assert registry.async_get_entity_id("sensor", DOMAIN, "bad_id_days_since") is None
     assert registry.async_get_entity_id("button", DOMAIN, "bad_id_slipped") is None
-    assert dr.async_get(hass).async_get_device(identifiers={(DOMAIN, "bad_id")}) is None
+    assert (
+        dr.async_get(hass).async_get_device_by_identifier((DOMAIN, "bad_id"), entry.entry_id)
+        is None
+    )
     assert registry.async_get_entity_id("sensor", DOMAIN, "good_id_days_since") is not None

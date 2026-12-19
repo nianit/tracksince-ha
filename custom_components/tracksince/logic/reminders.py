@@ -30,7 +30,7 @@ MAX_SCHEDULED = 60
 
 
 def time_text(t: time) -> str:
-    """"08:05" """
+    """ "08:05" """
     return f"{t.hour:02d}:{t.minute:02d}"
 
 
@@ -127,7 +127,7 @@ def cap_times[T](
 
 
 def next_reminder_text(h: Habit, now: datetime, lang: Lang = "en") -> str | None:
-    """"Today 18:00", "Tomorrow 07:30", "Fri 9 Oct 18:00", or None when nothing is coming up."""
+    """ "Today 18:00", "Tomorrow 07:30", "Fri 9 Oct 18:00", or None when nothing is coming up."""
     times = reminder_times(h, now)
     if not times:
         return None
