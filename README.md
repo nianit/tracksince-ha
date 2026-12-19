@@ -154,3 +154,10 @@ docs/architecture.md            entries, subentries, store, runtime and entities
 docs/entities.md                every entity: id example, meaning, when it exists
 docs/actions.md                 the tracksince.* actions and the tracksince_logged event
 ```
+
+## How this was built
+
+TrackSince for Home Assistant was developed by Niclas Andersson with the help of AI coding
+assistants (Anthropic's Claude), which wrote most of the code and documentation under his
+direction. The habit rules are covered by automated tests, and the integration is tested in CI
+against Home Assistant 2026.12.

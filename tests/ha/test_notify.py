@@ -106,6 +106,9 @@ async def test_reminder_is_sent_with_title_buttons_and_tag(
     # The next reminder is the one tomorrow, not another one today.
     await _advance(hass, freezer, at(12))
     assert len(calls) == 1
+    # Pass midnight first (it reschedules), as real time would.
+    await _advance(hass, freezer, at(0) + timedelta(days=1, seconds=6))
+    assert len(calls) == 1
     await _advance(hass, freezer, at(8) + timedelta(days=1))
     assert len(calls) == 2
 
