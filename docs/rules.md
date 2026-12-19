@@ -151,6 +151,16 @@ slipped, due, ok, using the manual order (then name) within a status.
 - `recent_badges` lists the latest earned badges newest first (ties: higher level first);
   `new_awards(before, after)` returns the levels that appeared between two snapshots, which the
   integration uses to fire `tracksince_milestone`.
+- `level_bonus(points, level)` is the bonus of one badge (`round_half_up(points x level / 2)`, the
+  event's `bonus`). `milestone_bonus` rounds the *sum*, so a habit's total can differ by one point
+  from the sum of its events' bonuses when the points are odd.
+- `milestone_message(h, level, lang)` is the celebration text, for example
+  "🏆 Smoking: 30 days clean! +60 points" / "30 dagar ren! +60 poäng"; good habits say "streak" /
+  "i rad", and the points part is left out when the bonus is 0.
+- **Events**: the integration fires `tracksince_milestone` for each award, once. Awards found while
+  loading (a new habit with days already clean, a run that passed a level while Home Assistant was
+  off) fire after startup and are saved, so they do not fire again. Phone notifications for several
+  levels at once share a tag, so the phone shows the highest.
 - The app's "legacy milestones" (levels reached before badges existed) are not ported: this is a
   fresh start with no imported data.
 

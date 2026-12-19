@@ -96,6 +96,24 @@ def award_milestones(h: Habit, today: date) -> Habit:
     return replace(h, milestones=milestones)
 
 
+def level_bonus(points: int, level: int) -> int:
+    """Bonus points of one milestone: points x level / 2, rounded half up."""
+    return round_half_up(points * level / 2)
+
+
+def milestone_message(h: Habit, level: int, lang: Lang = "en") -> str:
+    """Celebration text, e.g. "🏆 Smoking: 30 days clean! +60 points" (no points part if 0)."""
+    label = milestone_label(level, lang)
+    bonus = level_bonus(h.points, level)
+    if lang == "sv":
+        what = f"{label} ren" if h.kind == "bad" else f"{label} i rad"
+        extra = f" +{bonus} poäng" if bonus > 0 else ""
+    else:
+        what = f"{label} clean" if h.kind == "bad" else f"{label} streak"
+        extra = f" +{bonus} points" if bonus > 0 else ""
+    return f"{milestone_emoji(level)} {h.name}: {what}!{extra}"
+
+
 def milestone_bonus(h: Habit) -> int:
     """Bonus points: points x level / 2 for each earned milestone."""
     return round_half_up(sum(h.points * level / 2 for level in h.milestones))

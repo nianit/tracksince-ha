@@ -30,12 +30,14 @@
         "data": {
           "person": "Person entity",
           "notify_devices": "Phones to notify",
-          "notifications_enabled": "Send reminders"
+          "notifications_enabled": "Send reminders",
+          "celebrate_milestones": "Celebrate milestones on my phone"
         },
         "data_description": {
           "person": "Optional. Link the profile to a Home Assistant person.",
           "notify_devices": "Mobile app devices that receive this person's reminders.",
-          "notifications_enabled": "Turn off to keep the habits but stop all reminder notifications for this person."
+          "notifications_enabled": "Turn off to keep the habits but stop all reminder notifications for this person.",
+          "celebrate_milestones": "Send a notification to the chosen phones when a habit earns a new milestone badge. Needs reminders to be on."
         }
       }
     }
@@ -177,6 +179,12 @@
       },
       "points": {
         "name": "Points"
+      },
+      "next_milestone": {
+        "name": "Next milestone in"
+      },
+      "badges": {
+        "name": "Badges"
       },
       "total_score": {
         "name": "Total score"

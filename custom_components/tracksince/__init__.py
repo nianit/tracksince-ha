@@ -38,11 +38,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: TrackSinceConfigEntry) -
 
     _async_remove_archived_devices(hass, runtime)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    runtime.async_start()
 
+    # The notifier listens first, so it also sees milestones found while loading.
     notifier = TrackSinceNotifier(runtime)
     notifier.async_start()
     entry.async_on_unload(notifier.async_stop)
+    runtime.async_start()
 
     # Adding, editing or removing a habit (subentry) or changing the options reloads the entry.
     entry.async_on_unload(entry.add_update_listener(_async_reload_on_update))

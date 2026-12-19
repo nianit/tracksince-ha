@@ -68,8 +68,11 @@ ConfigEntry[TrackSinceRuntime]`).
 * `async_add_listener(cb) -> unsubscribe`: entities subscribe to refresh (see Entities).
 * Midnight: `async_track_time_change(hour=0, minute=0, second=5)` awards milestones that clean runs
   reached and notifies the listeners, so statuses change with the new day.
-* Milestones: new awards are collected in `recent_awards`; `_async_handle_awards` is the hook
-  where phase 6 fires `tracksince_milestone`.
+* Milestones: new awards are collected in `recent_awards` and `_async_handle_awards` fires
+  `tracksince_milestone` for each. Awards found in `async_load` are held until `async_start` so the
+  notifier (started first, see `__init__.py`) sees them; they are persisted, so a reload does not
+  repeat them. The notifier turns the event into a plain celebration notification (tag
+  `tracksince_milestone_<habit>`), if `notifications_enabled` and `celebrate_milestones` are on.
 * `async_shutdown()`: stops the midnight timer and writes pending changes (called on unload).
 
 ## Reminders
@@ -136,7 +139,7 @@ are limited to this integration) and names and descriptions live in the translat
 * **Events:** `async_update_habit(..., action=, day=)` fires `tracksince_logged` after the change
   is stored, only if the entry of that day differs from before (so repeated presses and undoing an
   empty day are silent). Buttons and the to-do list pass their action too, so every route fires it.
-  `tracksince_milestone` is reserved for phase 6 and not fired yet.
+  `tracksince_milestone` is fired by `_async_handle_awards` for every new award.
 * **`get_history`** is registered with `SupportsResponse.ONLY` and builds its answer from
   `logic/history.py` plus the same logic functions the sensors use.
 

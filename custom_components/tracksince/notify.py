@@ -29,9 +29,12 @@ from .const import (
     ACTION_SLIP,
     ACTION_UNDO,
     ACTION_VALUE,
+    CONF_CELEBRATE_MILESTONES,
     CONF_NOTIFICATIONS_ENABLED,
     EVENT_LOGGED,
+    EVENT_MILESTONE,
 )
+from .logic.milestones import milestone_message
 from .logic.models import Habit
 from .logic.mutations import add_one, mark_done, mark_rest, mark_slip
 from .logic.reminders import (
@@ -103,6 +106,10 @@ def notification_tag(habit_id: str) -> str:
     return f"tracksince_{habit_id}"
 
 
+def milestone_tag(habit_id: str) -> str:
+    return f"tracksince_milestone_{habit_id}"
+
+
 class TrackSinceNotifier:
     """Schedules and sends the reminders of one person and handles the button taps."""
 
@@ -122,6 +129,7 @@ class TrackSinceNotifier:
             self.runtime.async_add_listener(self._async_reschedule),
             self.hass.bus.async_listen(MOBILE_APP_ACTION_EVENT, self._async_handle_action),
             self.hass.bus.async_listen(EVENT_LOGGED, self._async_handle_logged),
+            self.hass.bus.async_listen(EVENT_MILESTONE, self._async_handle_milestone),
         ]
         self._async_reschedule()
 
@@ -138,6 +146,10 @@ class TrackSinceNotifier:
     @property
     def enabled(self) -> bool:
         return bool(self.runtime.entry.options.get(CONF_NOTIFICATIONS_ENABLED, True))
+
+    @property
+    def celebrate(self) -> bool:
+        return bool(self.runtime.entry.options.get(CONF_CELEBRATE_MILESTONES, True))
 
     # ---------- Devices ----------
 
@@ -276,6 +288,31 @@ class TrackSinceNotifier:
             snooze()
         if self.notify_services():
             self._async_clear(habit_id)
+
+    # ---------- Milestones: celebrate ----------
+
+    @callback
+    def _async_handle_milestone(self, event: Event) -> None:
+        """Send a plain notification (no buttons) for a new milestone, if enabled.
+
+        Several levels reached at once (a new habit with days already clean) share one tag, so
+        the phone ends up showing the highest level.
+        """
+        data = event.data
+        if data.get("entry_id") != self.runtime.entry.entry_id:
+            return
+        if not (self.enabled and self.celebrate):
+            return
+        habit = self.runtime.habits.get(data.get("habit_id", ""))
+        level = data.get("level")
+        if habit is None or not isinstance(level, int):
+            return
+        data_out: dict[str, Any] = {
+            "tag": milestone_tag(habit.id),
+            "group": NOTIFICATION_GROUP,
+            "channel": NOTIFICATION_CHANNEL,
+        }
+        self._async_send(data_out, milestone_message(habit, level, language_of(self.hass)))
 
     # ---------- Button taps ----------
 

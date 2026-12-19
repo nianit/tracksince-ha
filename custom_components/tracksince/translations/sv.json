@@ -30,12 +30,14 @@
         "data": {
           "person": "Personentitet",
           "notify_devices": "Telefoner att notifiera",
-          "notifications_enabled": "Skicka påminnelser"
+          "notifications_enabled": "Skicka påminnelser",
+          "celebrate_milestones": "Fira milstolpar på telefonen"
         },
         "data_description": {
           "person": "Valfritt. Koppla profilen till en person i Home Assistant.",
           "notify_devices": "Mobilappsenheter som får personens påminnelser.",
-          "notifications_enabled": "Stäng av för att behålla vanorna men sluta skicka påminnelser till den här personen."
+          "notifications_enabled": "Stäng av för att behålla vanorna men sluta skicka påminnelser till den här personen.",
+          "celebrate_milestones": "Skicka en notis till de valda telefonerna när en vana får en ny milstolpsbricka. Kräver att påminnelser är på."
         }
       }
     }
@@ -177,6 +179,12 @@
       },
       "points": {
         "name": "Poäng"
+      },
+      "next_milestone": {
+        "name": "Nästa milstolpe om"
+      },
+      "badges": {
+        "name": "Brickor"
       },
       "total_score": {
         "name": "Totala poäng"

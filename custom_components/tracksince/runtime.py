@@ -33,11 +33,12 @@ from .const import (
     CONF_NOTIFY_DEVICES,
     CONF_PERSON,
     EVENT_LOGGED,
+    EVENT_MILESTONE,
     MIDNIGHT_REFRESH_SECOND,
     SAVE_DELAY_SECONDS,
     SUBENTRY_HABIT,
 )
-from .logic.milestones import Award, award_milestones, new_awards
+from .logic.milestones import Award, award_milestones, level_bonus, milestone_label, new_awards
 from .logic.models import Habit, habit_from_dicts, history_to_dict
 from .logic.schedule import is_numeric, value_on
 from .store import TrackSinceStore
@@ -60,9 +61,12 @@ class TrackSinceRuntime:
         self._listeners: list[Callable[[], None]] = []
         self._unsub_midnight: Callable[[], None] | None = None
         self._dirty = False
-        # Milestones awarded since the runtime started (newest last). Phase 6 reads and fires
-        # events from here; see ``_async_handle_awards``.
+        # Milestones awarded since the runtime started (newest last).
         self.recent_awards: list[Award] = []
+        # Awards found while loading: their events are fired in ``async_start``, once the
+        # listeners (the notifier) are ready. They are persisted, so they never fire again.
+        self._started = False
+        self._pending_awards: list[Award] = []
 
     # ---------- Settings of the person ----------
 
@@ -120,7 +124,10 @@ class TrackSinceRuntime:
 
     @callback
     def async_start(self) -> None:
-        """Start the midnight refresh."""
+        """Start the midnight refresh and announce the milestones found while loading."""
+        self._started = True
+        pending, self._pending_awards = self._pending_awards, []
+        self._async_fire_milestones(pending)
         self._unsub_midnight = async_track_time_change(
             self.hass,
             self._async_midnight,
@@ -240,14 +247,36 @@ class TrackSinceRuntime:
 
     @callback
     def _async_handle_awards(self, awards: list[Award]) -> None:
-        """Hook for new milestones.
-
-        Phase 6 fires the ``tracksince_milestone`` event and the optional notification here.
-        """
+        """New milestones: remember them and fire ``tracksince_milestone`` for each."""
         if not awards:
             return
         self.recent_awards.extend(awards)
         _LOGGER.debug("New milestones for %s: %s", self.name, awards)
+        if self._started:
+            self._async_fire_milestones(awards)
+        else:
+            self._pending_awards.extend(awards)
+
+    @callback
+    def _async_fire_milestones(self, awards: list[Award]) -> None:
+        for award in awards:
+            habit = self._habits.get(award.habit_id)
+            if habit is None or award.level not in habit.milestones:
+                continue
+            self.hass.bus.async_fire(
+                EVENT_MILESTONE,
+                {
+                    "entry_id": self.entry.entry_id,
+                    "person": self.name,
+                    "habit_id": habit.id,
+                    "habit_name": habit.name,
+                    "kind": habit.kind,
+                    "level": award.level,
+                    "label": milestone_label(award.level, "en"),
+                    "day": habit.milestones[award.level].isoformat(),
+                    "bonus": level_bonus(habit.points, award.level),
+                },
+            )
 
     # ---------- Midnight ----------
 

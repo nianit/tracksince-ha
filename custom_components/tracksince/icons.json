@@ -32,6 +32,12 @@
       "points": {
         "default": "mdi:star-circle-outline"
       },
+      "next_milestone": {
+        "default": "mdi:flag-checkered"
+      },
+      "badges": {
+        "default": "mdi:medal"
+      },
       "total_score": {
         "default": "mdi:star-circle"
       },

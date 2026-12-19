@@ -160,7 +160,44 @@ fires nothing.
 | `day` | The logged day, ISO date (may be in the past). |
 | `value` | New amount of the day. Only for numeric habits and the `done`/`value` actions. |
 
-`tracksince_milestone` is reserved for a later phase and is not fired yet.
+## Event: `tracksince_milestone`
+
+Fired once for every **new** milestone badge of a habit. A level that is already stored never
+fires again (not after a restart, not when history is edited, not when a streak breaks and
+returns). Levels reached by time passing (a clean run at midnight) fire too. A habit that starts
+with days already clean fires every level it passes at once, lowest first.
+
+| Field | Meaning |
+|---|---|
+| `entry_id` | The person's config entry id. |
+| `person` | The person's name. |
+| `habit_id` | The habit's id (as in `get_history`). |
+| `habit_name` | The habit's name. |
+| `kind` | `good` or `bad`. |
+| `level` | The level reached, in days: 1, 3, 7, 14, 30, 60, 90, 180 or 365. |
+| `label` | English label, for example `1 week`. |
+| `day` | The day the badge was awarded, ISO date. |
+| `bonus` | Bonus points of this badge: points per day × level ÷ 2, rounded half up. |
+
+Example: flash a light for a new badge.
+
+```yaml
+automation:
+  - alias: Celebrate a milestone
+    triggers:
+      - trigger: event
+        event_type: tracksince_milestone
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.event.data.level >= 30 }}"
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room
+        data:
+          flash: long
+          color_name: gold
+```
 
 ### Automation example
 

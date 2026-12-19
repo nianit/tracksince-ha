@@ -29,6 +29,8 @@ person's phones, with buttons that log the habit. See [docs/reminders.md](docs/r
   `get_history`, plus the `tracksince_logged` event. See [docs/actions.md](docs/actions.md).
 * **Phase 5 – reminders.** Actionable phone notifications at the reminder times, only while the
   habit is still due. See [docs/reminders.md](docs/reminders.md).
+* **Phase 6 – milestones.** A `tracksince_milestone` event and an optional phone celebration for
+  every new badge, plus *Next milestone in* and *Badges* sensors. See [Milestones](#milestones).
 
 ## Add a person and habits
 
@@ -117,6 +119,22 @@ All fields, errors, response format and automation examples are in
 Data is saved in `.storage/tracksince.<entry_id>` (history) and in the config entry (settings and
 habit definitions); both are included in Home Assistant backups. Removing a person deletes their
 history.
+
+## Milestones
+
+A habit earns a badge when its run reaches 1, 3, 7, 14, 30, 60, 90, 180 or 365 days: the current
+streak for a good habit, the days clean for a bad one. Each badge adds bonus points
+(points per day × level ÷ 2), which are part of the habit's *Points*, the person's *Total score*
+and *Level*. Earned badges are kept for good, even if the streak breaks later.
+
+* Every new badge fires the `tracksince_milestone` event once (see
+  [docs/actions.md](docs/actions.md)); it does not fire again after a restart or when history is
+  edited without reaching a new level.
+* With phones chosen and reminders on, a plain notification celebrates the badge, for example
+  "🏆 Smoking: 30 days clean! +60 points". Turn it off with **Celebrate milestones on my phone**
+  under **Configure**.
+* Each habit has the sensors *Next milestone in* (days left, empty after 1 year) and *Badges*
+  (how many it has earned).
 
 ## Install (manual, private repo)
 

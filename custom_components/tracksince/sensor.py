@@ -20,7 +20,7 @@ from homeassistant.helpers.typing import StateType
 from .const import SUBENTRY_HABIT
 from .entity import TrackSinceHabitEntity, TrackSincePersonEntity
 from .logic.format import Lang, status_text
-from .logic.milestones import current_run
+from .logic.milestones import current_run, next_milestone
 from .logic.models import Habit
 from .logic.schedule import days_since, is_numeric, is_skip, status, value_on
 from .logic.scoring import habit_score, level_info, total_score
@@ -79,6 +79,26 @@ _TODAY_PROGRESS = HabitSensorDescription(
     state_class=SensorStateClass.MEASUREMENT,
     value_fn=value_on,
 )
+
+
+def _days_to_next_milestone(habit: Habit, today: date) -> int | None:
+    upcoming = next_milestone(habit, today)
+    return None if upcoming is None else upcoming.in_days
+
+
+_NEXT_MILESTONE = HabitSensorDescription(
+    key="next_milestone",
+    translation_key="next_milestone",
+    native_unit_of_measurement=UnitOfTime.DAYS,
+    state_class=SensorStateClass.MEASUREMENT,
+    value_fn=_days_to_next_milestone,
+)
+_BADGES = HabitSensorDescription(
+    key="badges",
+    translation_key="badges",
+    state_class=SensorStateClass.MEASUREMENT,
+    value_fn=lambda habit, _today: len(habit.milestones),
+)
 _GOOD_ONLY = (
     HabitSensorDescription(
         key="current_streak",
@@ -134,7 +154,7 @@ def habit_sensor_descriptions(habit: Habit) -> list[HabitSensorDescription]:
     descriptions += _GOOD_ONLY if habit.kind == "good" else _BAD_ONLY
     if is_numeric(habit):
         descriptions.append(_TODAY_PROGRESS)
-    descriptions.append(_POINTS)
+    descriptions += [_POINTS, _NEXT_MILESTONE, _BADGES]
     return descriptions
 
 

@@ -7,6 +7,7 @@ CONF_NAME = "name"
 CONF_PERSON = "person"
 CONF_NOTIFY_DEVICES = "notify_devices"
 CONF_NOTIFICATIONS_ENABLED = "notifications_enabled"
+CONF_CELEBRATE_MILESTONES = "celebrate_milestones"
 
 # Config subentries (one per habit)
 SUBENTRY_HABIT = "habit"
@@ -21,7 +22,6 @@ MIDNIGHT_REFRESH_SECOND = 5
 
 # Events fired on the Home Assistant bus
 EVENT_LOGGED = "tracksince_logged"
-# Reserved for the milestone phase (not fired yet).
 EVENT_MILESTONE = "tracksince_milestone"
 
 # What happened to a habit day; the ``action`` of the logged event.

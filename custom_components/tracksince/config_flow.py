@@ -45,6 +45,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
 from .const import (
+    CONF_CELEBRATE_MILESTONES,
     CONF_NAME,
     CONF_NOTIFICATIONS_ENABLED,
     CONF_NOTIFY_DEVICES,
@@ -176,12 +177,16 @@ class TrackSinceOptionsFlow(OptionsFlow):
             options[CONF_NOTIFICATIONS_ENABLED] = bool(
                 user_input.get(CONF_NOTIFICATIONS_ENABLED, True)
             )
+            options[CONF_CELEBRATE_MILESTONES] = bool(
+                user_input.get(CONF_CELEBRATE_MILESTONES, True)
+            )
             return self.async_create_entry(data=options)
 
         schema = probatio.Schema(
             {
                 **_settings_fields(),
                 probatio.Optional(CONF_NOTIFICATIONS_ENABLED, default=True): BooleanSelector(),
+                probatio.Optional(CONF_CELEBRATE_MILESTONES, default=True): BooleanSelector(),
             }
         )
         return self.async_show_form(

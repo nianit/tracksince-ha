@@ -24,6 +24,8 @@ person's score and their history stays in the calendar.
 | `best_run` | `sensor.sugar_best_run` | Longest clean run so far, including the current one. Unit `d`. | bad habits |
 | `today_progress` | `sensor.water_today_progress` | Amount logged today, in the habit's unit (for example `glasses`). | good habits with a daily target |
 | `points` | `sensor.stretch_points` | The habit's score: points per done (good) or clean (bad) day plus milestone bonuses. | every habit |
+| `next_milestone` | `sensor.stretch_next_milestone` | Days until the next milestone level (1, 3, 7, 14, 30, 60, 90, 180, 365); unknown once the 1 year badge is earned. Unit `d`. | every habit |
+| `badges` | `sensor.stretch_badges` | How many milestone badges the habit has earned. | every habit |
 
 ## Habit buttons
 

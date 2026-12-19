@@ -141,3 +141,24 @@ def test_milestone_labels_in_both_languages() -> None:
     assert milestone_label(7) == "1 week"
     assert milestone_label(7, "sv") == "1 vecka"
     assert milestone_label(400) == "400 days"
+
+
+def test_level_bonus_rounds_half_up():
+    from custom_components.tracksince.logic.milestones import level_bonus
+
+    assert level_bonus(10, 7) == 35
+    assert level_bonus(1, 1) == 1  # 0.5 rounds up
+    assert level_bonus(3, 3) == 5  # 4.5 rounds up
+
+
+def test_milestone_message_good_and_bad_in_both_languages():
+    from custom_components.tracksince.logic.milestones import milestone_message
+
+    bad = Habit(id="b", kind="bad", name="Smoking", start=date(2026, 1, 1), points=4)
+    good = Habit(id="g", kind="good", name="Stretch", start=date(2026, 1, 1), points=2)
+    assert milestone_message(bad, 30, "en") == "🔥 Smoking: 30 days clean! +60 points"
+    assert milestone_message(bad, 30, "sv") == "🔥 Smoking: 30 dagar ren! +60 poäng"
+    assert milestone_message(good, 7, "en") == "🍀 Stretch: 1 week streak! +7 points"
+    assert milestone_message(good, 7, "sv") == "🍀 Stretch: 1 vecka i rad! +7 poäng"
+    free = Habit(id="f", kind="good", name="X", start=date(2026, 1, 1), points=0)
+    assert milestone_message(free, 7) == "🍀 X: 1 week streak!"
