@@ -6,8 +6,12 @@ one config subentry per habit. UI texts are available in English and Swedish.
 
 ## Status
 
-**Phase 0 – scaffold.** The repository layout, CI, tooling and deploy script are in place. The
-integration only loads and offers a placeholder "add person" step; there is no habit logic yet.
+**Phase 1 – pure logic.** The habit rules (schedules, rest days, streaks, scoring, milestones,
+stats, bad-habit tracking, reminder times, English/Swedish status texts) are implemented in pure
+Python in `custom_components/tracksince/logic/` and verified by pytest ports of the original app's
+Jest suites. The integration itself still only loads and offers a placeholder "add person" step;
+entities, actions and reminders come in the next phases. See [docs/rules.md](docs/rules.md) for the
+rules.
 
 ## Install (manual, private repo)
 
@@ -35,10 +39,11 @@ See [docs/development.md](docs/development.md) for details.
 
 ```
 custom_components/tracksince/   the integration (manifest, config flow, strings, translations)
-  logic/                        pure Python, never imports homeassistant
+  logic/                        pure Python, never imports homeassistant (models, schedule, streaks, ...)
 tests/logic/                    local pytest tests for the pure logic
 tests/ha/                       pytest-homeassistant tests (CI only)
 scripts/Deploy-TrackSince.ps1   deploy to the HA config share or build a zip
 .github/workflows/ci.yml        CI
 hacs.json                       HACS metadata
+docs/rules.md                   the habit rules as implemented
 ```

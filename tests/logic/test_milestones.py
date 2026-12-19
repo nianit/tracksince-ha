@@ -1,0 +1,143 @@
+"""Port of habit-tracker src/__tests__/milestones.test.ts."""
+
+from dataclasses import replace
+from datetime import date
+
+from factories import TODAY, ago, make_habit
+
+from custom_components.tracksince.logic.milestones import (
+    MILESTONE_LEVELS,
+    Award,
+    NextMilestone,
+    award_milestones,
+    milestone_bonus,
+    milestone_label,
+    new_awards,
+    next_milestone,
+    recent_badges,
+)
+from custom_components.tracksince.logic.models import Entry, Habit
+from custom_components.tracksince.logic.scoring import habit_score, total_score
+
+
+def make(**over: object) -> Habit:
+    over.setdefault("start", ago(400))
+    return make_habit(**over)
+
+
+def streak(n: int, **over: object) -> Habit:
+    """A good habit done on each of the last ``n`` days (today included): current streak n."""
+    return make(entries={ago(i): Entry() for i in range(n)}, **over)
+
+
+def clean(n: int, **over: object) -> Habit:
+    """A bad habit whose last slip was ``n`` days ago (days clean = n)."""
+    over.setdefault("start", ago(n + 30))
+    return make(kind="bad", entries={ago(n): Entry()}, **over)
+
+
+# ---------- nextMilestone ----------
+
+
+def test_next_milestone_good_is_based_on_the_current_streak() -> None:
+    assert next_milestone(streak(4), TODAY) == NextMilestone(7, 3)
+    assert next_milestone(make(), TODAY) == NextMilestone(1, 1)
+    assert next_milestone(streak(7), TODAY) == NextMilestone(14, 7)
+
+
+def test_next_milestone_bad_is_based_on_days_clean() -> None:
+    assert next_milestone(clean(5), TODAY) == NextMilestone(7, 2)
+    assert next_milestone(clean(29), TODAY) == NextMilestone(30, 1)
+
+
+def test_next_milestone_is_none_past_the_last_level() -> None:
+    assert next_milestone(clean(365), TODAY) is None
+    assert next_milestone(clean(500), TODAY) is None
+
+
+# ---------- awardMilestones ----------
+
+
+def test_award_adds_every_reached_level_dated_today() -> None:
+    h = award_milestones(clean(35), TODAY)
+    assert list(h.milestones) == [1, 3, 7, 14, 30]
+    assert all(d == TODAY for d in h.milestones.values())
+
+
+def test_award_uses_the_given_day() -> None:
+    day = date(2026, 1, 1)
+    assert award_milestones(streak(3), day).milestones == {1: day, 3: day}
+
+
+def test_award_is_sticky_when_history_is_edited() -> None:
+    awarded = award_milestones(streak(8), TODAY)
+    broken = replace(awarded, entries={})
+    again = award_milestones(broken, TODAY)
+    assert again.milestones == awarded.milestones
+    assert again is broken
+
+
+def test_award_is_idempotent_and_returns_the_same_object_when_nothing_is_new() -> None:
+    once = award_milestones(streak(8), TODAY)
+    twice = award_milestones(once, TODAY)
+    assert twice is once
+    none = make()
+    assert award_milestones(none, TODAY) is none
+
+
+# ---------- bonus and scoring ----------
+
+
+def test_bonus_is_points_times_level_over_2_per_earned_milestone() -> None:
+    h = make(points=10, milestones={7: ago(1), 30: ago(1)})
+    assert milestone_bonus(h) == (10 * 7) / 2 + (10 * 30) / 2
+
+
+def test_bonus_adds_to_habit_score_and_total_score() -> None:
+    plain = streak(3)
+    earned = award_milestones(plain, TODAY)
+    assert habit_score(plain, TODAY) == 30
+    assert habit_score(earned, TODAY) == 30 + 5 + 15
+    assert total_score([earned, plain], TODAY) == habit_score(earned, TODAY) + 30
+
+
+def test_habits_without_milestones_keep_their_score() -> None:
+    assert habit_score(clean(10), TODAY) == 390  # 39 clean days x 10
+
+
+def test_bonus_rounds_halves_up_like_javascript() -> None:
+    # Extra: 5 points x level 1 / 2 = 2.5 -> 3 (Python's round() would give 2).
+    assert milestone_bonus(make(points=5, milestones={1: ago(1)})) == 3
+
+
+# ---------- recentBadges ----------
+
+
+def test_recent_badges_lists_newest_first_and_respects_the_limit() -> None:
+    a = make(id="a", milestones={1: date(2026, 10, 1), 3: date(2026, 10, 3)})
+    b = make(id="b", milestones={1: date(2026, 10, 5), 7: date(2026, 10, 5)})
+    result = recent_badges([a, b], 3)
+    assert [(x.habit.id, x.level) for x in result] == [("b", 7), ("b", 1), ("a", 3)]
+
+
+# ---------- levels and extras ----------
+
+
+def test_exports_the_nine_levels() -> None:
+    assert MILESTONE_LEVELS == (1, 3, 7, 14, 30, 60, 90, 180, 365)
+
+
+def test_new_awards_lists_levels_added_between_two_snapshots() -> None:
+    # Extra (newAwards was untested in Jest).
+    before = [streak(2)]
+    after = [award_milestones(before[0], TODAY)]
+    assert new_awards(before, after) == [Award("h1", 1)]
+    assert new_awards(after, after) == []
+    assert new_awards([], after) == [Award("h1", 1)]
+
+
+def test_milestone_labels_in_both_languages() -> None:
+    # Extra.
+    assert milestone_label(7) == "1 week"
+    assert milestone_label(7, "sv") == "1 vecka"
+    assert milestone_label(400) == "400 days"
