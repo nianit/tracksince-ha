@@ -1,7 +1,5 @@
 log:
   target:
-    device:
-      integration: tracksince
     entity:
       integration: tracksince
   fields:
@@ -21,8 +19,6 @@ log:
 
 rest:
   target:
-    device:
-      integration: tracksince
     entity:
       integration: tracksince
   fields:
@@ -34,8 +30,6 @@ rest:
 
 slip:
   target:
-    device:
-      integration: tracksince
     entity:
       integration: tracksince
   fields:
@@ -58,8 +52,6 @@ slip:
 
 undo:
   target:
-    device:
-      integration: tracksince
     entity:
       integration: tracksince
   fields:
@@ -71,8 +63,6 @@ undo:
 
 add_value:
   target:
-    device:
-      integration: tracksince
     entity:
       integration: tracksince
   fields:
@@ -94,8 +84,6 @@ add_value:
 
 get_history:
   target:
-    device:
-      integration: tracksince
     entity:
       integration: tracksince
   fields:

@@ -292,7 +292,7 @@ async def test_get_history_returns_numbers_and_entries(
     assert history["status"] == "ok"
     assert history["current_run"] == 1
     assert history["best"] == 1
-    assert history["points"] == 3
+    assert history["points"] == 4  # three done days plus the bonus of the first milestone (1 day)
     assert [(item["day"], item["type"]) for item in history["entries"]] == [
         (long_ago.isoformat(), "done"),
         ((today - timedelta(days=2)).isoformat(), "done"),
