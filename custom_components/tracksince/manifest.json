@@ -1,0 +1,13 @@
+{
+  "domain": "tracksince",
+  "name": "TrackSince",
+  "codeowners": ["@nianit"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/nianit/tracksince-ha",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/nianit/tracksince-ha/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

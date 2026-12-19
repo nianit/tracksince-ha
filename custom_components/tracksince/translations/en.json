@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add person",
+        "description": "Create a TrackSince profile for one person in the household.",
+        "data": {
+          "name": "Name"
+        }
+      }
+    }
+  }
+}

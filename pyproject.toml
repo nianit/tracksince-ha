@@ -1,0 +1,18 @@
+[project]
+name = "tracksince-ha"
+version = "0.1.0"
+description = "TrackSince habit tracker as a Home Assistant custom integration"
+requires-python = ">=3.13"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]

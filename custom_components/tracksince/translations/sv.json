@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lägg till person",
+        "description": "Skapa en TrackSince-profil för en person i hushållet.",
+        "data": {
+          "name": "Namn"
+        }
+      }
+    }
+  }
+}
