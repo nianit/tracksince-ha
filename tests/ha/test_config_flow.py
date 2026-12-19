@@ -80,6 +80,7 @@ async def test_options_flow_changes_settings(hass: HomeAssistant, make_entry, se
     assert entry.options == {
         "notify_devices": ["device_2", "device_3"],
         "notifications_enabled": True,
+        "celebrate_milestones": True,
     }
 
     # Changed options reload the entry.

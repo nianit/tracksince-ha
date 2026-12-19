@@ -76,7 +76,11 @@ async def _advance(hass: HomeAssistant, freezer: FrozenDateTimeFactory, to: date
 
 async def _setup(hass, freezer, make_entry, setup_entry, habits, device_ids, now=None, **options):
     freezer.move_to(now or at(6))
-    entry = make_entry(habits, options={"notify_devices": device_ids, **options})
+    # Celebrations are tested in test_milestones; here they would add calls of their own.
+    entry = make_entry(
+        habits,
+        options={"notify_devices": device_ids, "celebrate_milestones": False, **options},
+    )
     return await setup_entry(entry)
 
 

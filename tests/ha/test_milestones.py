@@ -15,6 +15,8 @@ from custom_components.tracksince.const import EVENT_MILESTONE
 from custom_components.tracksince.logic.models import Entry, Habit
 from custom_components.tracksince.logic.schedule import toggle_day
 
+MILESTONE_TAG = "tracksince_milestone_"
+
 
 def _streaker(today: date, **over) -> Habit:
     """A good habit done on each of the last 6 days (streak 6), levels 1 and 3 already earned."""
@@ -48,6 +50,11 @@ def _phone(hass: HomeAssistant) -> tuple[str, list]:
         config_entry_id=mobile.entry_id, identifiers={("mobile_app", "pixel")}, name="Pixel"
     )
     return device.id, async_mock_service(hass, "notify", "mobile_app_pixel")
+
+
+def _celebrations(calls: list) -> list:
+    """The milestone notifications among the calls (logging also clears the reminder)."""
+    return [c for c in calls if c.data.get("data", {}).get("tag", "").startswith(MILESTONE_TAG)]
 
 
 async def _log_today(hass: HomeAssistant, entry: MockConfigEntry, habit_id: str) -> None:
@@ -159,6 +166,7 @@ async def test_celebration_notification_is_sent(
 
     await _log_today(hass, entry, "good_id")
 
+    calls = _celebrations(calls)
     assert len(calls) == 1
     assert calls[0].data["message"] == "🍀 Stretch: 1 week streak! +35 points"
     assert calls[0].data["data"] == {
@@ -178,7 +186,7 @@ async def test_celebration_can_be_turned_off(hass: HomeAssistant, make_entry, se
         )
     )
     await _log_today(hass, entry, "good_id")
-    assert calls == []
+    assert _celebrations(calls) == []
 
 
 async def test_celebration_is_off_when_notifications_are_off(
@@ -193,7 +201,7 @@ async def test_celebration_is_off_when_notifications_are_off(
         )
     )
     await _log_today(hass, entry, "good_id")
-    assert calls == []
+    assert _celebrations(calls) == []
 
 
 async def test_next_milestone_and_badges_sensors(
