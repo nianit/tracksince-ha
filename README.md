@@ -6,12 +6,37 @@ one config subentry per habit. UI texts are available in English and Swedish.
 
 ## Status
 
-**Phase 1 – pure logic.** The habit rules (schedules, rest days, streaks, scoring, milestones,
-stats, bad-habit tracking, reminder times, English/Swedish status texts) are implemented in pure
-Python in `custom_components/tracksince/logic/` and verified by pytest ports of the original app's
-Jest suites. The integration itself still only loads and offers a placeholder "add person" step;
-entities, actions and reminders come in the next phases. See [docs/rules.md](docs/rules.md) for the
-rules.
+**Phase 2 – integration core.** You can add a person and their habits in the UI; the habits are
+stored and survive restarts. Nothing is shown yet: entities (sensors, buttons, to-do list,
+calendar), actions and reminders come in the next phases.
+
+* **Phase 1 – pure logic.** The habit rules (schedules, rest days, streaks, scoring, milestones,
+  stats, bad-habit tracking, reminder times, English/Swedish status texts) are pure Python in
+  `custom_components/tracksince/logic/`, verified by pytest ports of the original app's Jest
+  suites. See [docs/rules.md](docs/rules.md).
+* **Phase 2 – integration core.** Config flow for a person, habit subentries (add and edit), a
+  Store for the history, a runtime that joins them, and a midnight refresh. See
+  [docs/architecture.md](docs/architecture.md).
+
+## Add a person and habits
+
+1. Settings → Devices & services → Add integration → **TrackSince**. Enter the person's name.
+   Optionally pick a Home Assistant `person` entity and the phones (Companion app devices) that
+   should get this person's reminders. Add one entry per person in the household; the settings
+   can be changed later under the entry's **Configure**.
+2. On the TrackSince entry, choose **Add habit**:
+   * **Good habit** (something you want to do): name, icon, points per day and an optional
+     category, then the schedule (every N days, certain weekdays, or N times per week), an
+     optional daily target with a unit (for example 8 glasses), and up to three reminder times.
+   * **Bad habit** (something you want to stop): name, icon, points per clean day, and how many
+     days you have already been clean; then an optional reason, cost and minutes lost per day,
+     and a daily reminder time.
+3. Use the habit's menu → **Edit habit** to change a habit later. The start date, streaks and
+   history are kept. A habit can also be archived there; it keeps its points.
+
+Data is saved in `.storage/tracksince.<entry_id>` (history) and in the config entry (settings and
+habit definitions); both are included in Home Assistant backups. Removing a person deletes their
+history.
 
 ## Install (manual, private repo)
 
@@ -19,8 +44,7 @@ rules.
    `scripts/Deploy-TrackSince.ps1` (optionally `-HaHost <name or IP>`; use `-WhatIf` to preview).
 2. No Samba? Run `scripts/Deploy-TrackSince.ps1 -Zip`, upload `dist/tracksince-<version>.zip` with
    Studio Code Server or the File editor and extract it into `/config/custom_components/`.
-3. Restart Home Assistant (Settings → System → Restart), then add the integration under
-   Settings → Devices & services → Add integration → TrackSince.
+3. Restart Home Assistant (Settings → System → Restart), then add the integration as described above.
 
 Installing through the HACS Marketplace will be possible once the repository is public.
 
@@ -38,7 +62,7 @@ See [docs/development.md](docs/development.md) for details.
 ## Repository layout
 
 ```
-custom_components/tracksince/   the integration (manifest, config flow, strings, translations)
+custom_components/tracksince/   the integration (manifest, config flow, store, runtime, strings)
   logic/                        pure Python, never imports homeassistant (models, schedule, streaks, ...)
 tests/logic/                    local pytest tests for the pure logic
 tests/ha/                       pytest-homeassistant tests (CI only)
@@ -46,4 +70,5 @@ scripts/Deploy-TrackSince.ps1   deploy to the HA config share or build a zip
 .github/workflows/ci.yml        CI
 hacs.json                       HACS metadata
 docs/rules.md                   the habit rules as implemented
+docs/architecture.md            entries, subentries, store and runtime
 ```

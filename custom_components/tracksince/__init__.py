@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN
+from .runtime import TrackSinceConfigEntry, TrackSinceRuntime
+from .store import TrackSinceStore
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+PLATFORMS: list[Platform] = []
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -17,11 +21,33 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: TrackSinceConfigEntry) -> bool:
     """Set up a TrackSince person from a config entry."""
+    runtime = TrackSinceRuntime(hass, entry)
+    await runtime.async_load()
+    entry.runtime_data = runtime
+
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    runtime.async_start()
+
+    # Adding, editing or removing a habit (subentry) or changing the options reloads the entry.
+    entry.async_on_unload(entry.add_update_listener(_async_reload_on_update))
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: TrackSinceConfigEntry) -> bool:
     """Unload a TrackSince config entry."""
-    return True
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unload_ok:
+        await entry.runtime_data.async_shutdown()
+    return unload_ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: TrackSinceConfigEntry) -> None:
+    """Delete the stored history when the person is removed."""
+    await TrackSinceStore(hass, entry.entry_id).async_remove()
+
+
+async def _async_reload_on_update(hass: HomeAssistant, entry: TrackSinceConfigEntry) -> None:
+    """Reload the entry when it, or one of its subentries, changed."""
+    hass.config_entries.async_schedule_reload(entry.entry_id)

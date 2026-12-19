@@ -3,10 +3,169 @@
     "step": {
       "user": {
         "title": "Lägg till person",
-        "description": "Skapa en TrackSince-profil för en person i hushållet.",
+        "description": "Skapa en TrackSince-profil för en person i hushållet. Personens vanor lägger du till efteråt från integrationssidan.",
         "data": {
-          "name": "Namn"
+          "name": "Namn",
+          "person": "Personentitet",
+          "notify_devices": "Telefoner att notifiera"
+        },
+        "data_description": {
+          "name": "Visas som profilens namn, till exempel personens förnamn.",
+          "person": "Valfritt. Koppla profilen till en person i Home Assistant.",
+          "notify_devices": "Valfritt. Mobilappsenheter som får personens påminnelser."
         }
+      }
+    },
+    "error": {
+      "name_required": "Ange ett namn."
+    },
+    "abort": {
+      "already_configured": "En person med det namnet är redan tillagd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Personinställningar",
+        "data": {
+          "person": "Personentitet",
+          "notify_devices": "Telefoner att notifiera"
+        },
+        "data_description": {
+          "person": "Valfritt. Koppla profilen till en person i Home Assistant.",
+          "notify_devices": "Mobilappsenheter som får personens påminnelser."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "habit": {
+      "entry_type": "Vana",
+      "initiate_flow": {
+        "user": "Lägg till vana",
+        "reconfigure": "Redigera vana"
+      },
+      "step": {
+        "user": {
+          "title": "Ny vana",
+          "description": "En bra vana är något du vill göra. En dålig vana är något du vill sluta med.",
+          "data": {
+            "kind": "Typ",
+            "name": "Namn",
+            "icon": "Ikon",
+            "points": "Poäng per dag",
+            "category": "Kategori"
+          },
+          "data_description": {
+            "points": "Poäng för varje dag vanan utförs (bra) eller varje ren dag (dålig).",
+            "category": "Valfritt. Används för att gruppera vanor."
+          }
+        },
+        "reconfigure": {
+          "title": "Redigera vana",
+          "description": "Streaks, historik och startdatum behålls.",
+          "data": {
+            "name": "Namn",
+            "icon": "Ikon",
+            "points": "Poäng per dag",
+            "category": "Kategori",
+            "archived": "Arkiverad"
+          },
+          "data_description": {
+            "points": "Poäng för varje dag vanan utförs (bra) eller varje ren dag (dålig).",
+            "category": "Valfritt. Används för att gruppera vanor.",
+            "archived": "Arkiverade vanor behåller sina poäng men döljs i de dagliga listorna."
+          }
+        },
+        "schedule": {
+          "title": "Schema",
+          "description": "Hur ofta ska vanan utföras?",
+          "data": {
+            "schedule_type": "Schema"
+          }
+        },
+        "interval": {
+          "title": "Var några dagar",
+          "description": "Vanan blir aktuell när så många dagar har gått sedan den senast utfördes.",
+          "data": {
+            "every": "Var … dag"
+          }
+        },
+        "weekdays": {
+          "title": "Vissa veckodagar",
+          "description": "Välj vilka veckodagar vanan ska utföras.",
+          "data": {
+            "days": "Veckodagar"
+          }
+        },
+        "per_week": {
+          "title": "Gånger per vecka",
+          "description": "Vanan kan utföras vilka dagar som helst. En vecka börjar på måndag.",
+          "data": {
+            "times": "Gånger per vecka"
+          }
+        },
+        "good_details": {
+          "title": "Mål och påminnelser",
+          "description": "Allt här är valfritt. Ange ett mål om du vill följa en mängd, till exempel 8 glas vatten.",
+          "data": {
+            "target": "Dagligt mål",
+            "unit": "Enhet",
+            "reminder_1": "Påminnelse 1",
+            "reminder_2": "Påminnelse 2",
+            "reminder_3": "Påminnelse 3"
+          },
+          "data_description": {
+            "target": "Lämna tomt för en vanlig vana som antingen är gjord eller inte.",
+            "unit": "Till exempel glas, sidor eller minuter. Kräver ett mål."
+          }
+        },
+        "bad_details": {
+          "title": "Detaljer",
+          "description": "Allt här är valfritt. Kostnad och tid används för att visa hur mycket du sparar.",
+          "data": {
+            "clean_days": "Redan ren i (dagar)",
+            "reason": "Varför vill du sluta?",
+            "cost_per_day": "Kostnad per dag",
+            "minutes_per_day": "Minuter som går åt per dag",
+            "reminder_1": "Daglig påminnelse"
+          },
+          "data_description": {
+            "clean_days": "Räknar dagarna du redan har varit ren, så vanan börjar med så många dagar."
+          }
+        }
+      },
+      "error": {
+        "name_required": "Ange ett namn.",
+        "name_exists": "Du har redan en vana med det namnet.",
+        "no_weekdays": "Välj minst en veckodag.",
+        "unit_needs_target": "En enhet kräver ett dagligt mål. Ange ett mål eller ta bort enheten."
+      }
+    }
+  },
+  "selector": {
+    "habit_kind": {
+      "options": {
+        "good": "Bra vana (något jag vill göra)",
+        "bad": "Dålig vana (något jag vill sluta med)"
+      }
+    },
+    "schedule_type": {
+      "options": {
+        "interval": "Var några dagar",
+        "weekdays": "Vissa veckodagar",
+        "per_week": "Ett antal gånger per vecka"
+      }
+    },
+    "weekday": {
+      "options": {
+        "0": "Måndag",
+        "1": "Tisdag",
+        "2": "Onsdag",
+        "3": "Torsdag",
+        "4": "Fredag",
+        "5": "Lördag",
+        "6": "Söndag"
       }
     }
   }

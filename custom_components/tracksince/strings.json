@@ -3,10 +3,169 @@
     "step": {
       "user": {
         "title": "Add person",
-        "description": "Create a TrackSince profile for one person in the household.",
+        "description": "Create a TrackSince profile for one person in the household. Add the person's habits afterwards from the integration page.",
         "data": {
-          "name": "Name"
+          "name": "Name",
+          "person": "Person entity",
+          "notify_devices": "Phones to notify"
+        },
+        "data_description": {
+          "name": "Shown as the name of the profile, for example the person's first name.",
+          "person": "Optional. Link the profile to a Home Assistant person.",
+          "notify_devices": "Optional. Mobile app devices that receive this person's reminders."
         }
+      }
+    },
+    "error": {
+      "name_required": "Enter a name."
+    },
+    "abort": {
+      "already_configured": "A person with this name is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Person settings",
+        "data": {
+          "person": "Person entity",
+          "notify_devices": "Phones to notify"
+        },
+        "data_description": {
+          "person": "Optional. Link the profile to a Home Assistant person.",
+          "notify_devices": "Mobile app devices that receive this person's reminders."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "habit": {
+      "entry_type": "Habit",
+      "initiate_flow": {
+        "user": "Add habit",
+        "reconfigure": "Edit habit"
+      },
+      "step": {
+        "user": {
+          "title": "New habit",
+          "description": "A good habit is something you want to do. A bad habit is something you want to stop doing.",
+          "data": {
+            "kind": "Type",
+            "name": "Name",
+            "icon": "Icon",
+            "points": "Points per day",
+            "category": "Category"
+          },
+          "data_description": {
+            "points": "Points earned for each day the habit is done (good) or each clean day (bad).",
+            "category": "Optional. Used to group habits."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit habit",
+          "description": "Streaks, history and the start date are kept.",
+          "data": {
+            "name": "Name",
+            "icon": "Icon",
+            "points": "Points per day",
+            "category": "Category",
+            "archived": "Archived"
+          },
+          "data_description": {
+            "points": "Points earned for each day the habit is done (good) or each clean day (bad).",
+            "category": "Optional. Used to group habits.",
+            "archived": "Archived habits keep their points but are hidden from daily lists."
+          }
+        },
+        "schedule": {
+          "title": "Schedule",
+          "description": "How often should this habit be done?",
+          "data": {
+            "schedule_type": "Schedule"
+          }
+        },
+        "interval": {
+          "title": "Every few days",
+          "description": "The habit becomes due when this many days have passed since it was last done.",
+          "data": {
+            "every": "Every … days"
+          }
+        },
+        "weekdays": {
+          "title": "On weekdays",
+          "description": "Choose the days of the week the habit should be done.",
+          "data": {
+            "days": "Weekdays"
+          }
+        },
+        "per_week": {
+          "title": "Times per week",
+          "description": "The habit can be done on any days. A week starts on Monday.",
+          "data": {
+            "times": "Times per week"
+          }
+        },
+        "good_details": {
+          "title": "Goal and reminders",
+          "description": "Everything here is optional. Set a target to track an amount, for example 8 glasses of water.",
+          "data": {
+            "target": "Daily target",
+            "unit": "Unit",
+            "reminder_1": "Reminder 1",
+            "reminder_2": "Reminder 2",
+            "reminder_3": "Reminder 3"
+          },
+          "data_description": {
+            "target": "Leave empty for a plain done/not done habit.",
+            "unit": "For example glasses, pages or minutes. Needs a target."
+          }
+        },
+        "bad_details": {
+          "title": "Details",
+          "description": "Everything here is optional. Cost and time are used to show how much you save.",
+          "data": {
+            "clean_days": "Already clean for (days)",
+            "reason": "Why do you want to stop?",
+            "cost_per_day": "Cost per day",
+            "minutes_per_day": "Minutes lost per day",
+            "reminder_1": "Daily reminder"
+          },
+          "data_description": {
+            "clean_days": "Counts the days you have already been clean, so the habit starts with that many days."
+          }
+        }
+      },
+      "error": {
+        "name_required": "Enter a name.",
+        "name_exists": "You already have a habit with this name.",
+        "no_weekdays": "Choose at least one weekday.",
+        "unit_needs_target": "A unit needs a daily target. Add a target or clear the unit."
+      }
+    }
+  },
+  "selector": {
+    "habit_kind": {
+      "options": {
+        "good": "Good habit (something I want to do)",
+        "bad": "Bad habit (something I want to stop)"
+      }
+    },
+    "schedule_type": {
+      "options": {
+        "interval": "Every few days",
+        "weekdays": "On certain weekdays",
+        "per_week": "A number of times per week"
+      }
+    },
+    "weekday": {
+      "options": {
+        "0": "Monday",
+        "1": "Tuesday",
+        "2": "Wednesday",
+        "3": "Thursday",
+        "4": "Friday",
+        "5": "Saturday",
+        "6": "Sunday"
       }
     }
   }

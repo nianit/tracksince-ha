@@ -41,6 +41,28 @@ neither WSL nor Docker. The `ha` job in `.github/workflows/ci.yml` installs
 `homeassistant==2026.12.2`) on Python 3.14 and runs `pytest tests/ha`. The `hass` fixture enables
 custom integrations, so no extra conftest is needed.
 
+### What the HA tests cover (phase 2)
+
+* `test_config_flow.py`: creating a person, duplicate names, the options flow.
+* `test_subentry_flow.py`: adding good (interval, weekdays, times per week) and bad habits,
+  validation errors, editing a habit without losing its history or start date.
+* `test_runtime.py`: building habits from subentries and the Store, saving and reloading history,
+  listeners, milestones, the midnight refresh (`async_fire_time_changed`), cleanup of removed
+  habits and of the Store file.
+
+Shared fixtures are in `tests/ha/conftest.py`: `make_entry([Habit, ...])` creates a person with
+habit subentries (the `Habit.id` becomes the subentry id), `setup_entry(entry)` sets it up, and an
+autouse fixture unloads loaded entries after each test so no timers linger. History can be
+pre-seeded through the `hass_storage` fixture under the key `tracksince.<entry_id>`.
+
+### Home Assistant API notes
+
+Home Assistant 2026.12 replaced `voluptuous` with `probatio`, so config flows import `probatio`
+(`probatio.Schema`, `probatio.Required`, `probatio.Optional`). The HA layer was written against the
+2026.12.2 sources (`config_entries.py`, `helpers/selector.py`, `helpers/storage.py`,
+`helpers/event.py`) because it cannot be run on this machine; when a CI run fails, compare with
+those files first.
+
 ## hassfest and HACS
 
 The `hassfest` job validates `manifest.json`, `strings.json` and translations. HACS validation is
