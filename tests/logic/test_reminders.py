@@ -215,3 +215,55 @@ def test_cap_times_accepts_a_key_for_arbitrary_items() -> None:
     items = [{"date": base + timedelta(minutes=5 - i)} for i in range(5)]
     out = cap_times(items, 2, key=lambda item: item["date"])
     assert [item["date"].minute for item in out] == [1, 2]
+
+
+# ---------- Phase 5: due now, next reminder, action ids ----------
+
+
+def test_is_due_now_good_habit() -> None:
+    from custom_components.tracksince.logic.reminders import is_due_now
+
+    assert is_due_now(make_habit(every=1, log=[1]), NOW)
+    assert not is_due_now(make_habit(every=1, log=[0]), NOW)  # done today
+    assert not is_due_now(make_habit(every=1, log=[1], archived=True), NOW)
+    assert not is_due_now(make_habit(every=1, skip=[0]), NOW)  # rest day today
+
+
+def test_is_due_now_bad_habit_until_slipped() -> None:
+    from custom_components.tracksince.logic.reminders import is_due_now
+
+    bad = make_habit(kind="bad", start=ago(5))
+    assert is_due_now(bad, NOW)
+    assert not is_due_now(make_habit(kind="bad", start=ago(5), log=[0]), NOW)
+
+
+def test_next_reminder_is_the_first_upcoming_time() -> None:
+    from custom_components.tracksince.logic.reminders import next_reminder
+
+    habit = make_habit(every=1, log=[1], reminders=[time(8, 0), time(18, 0)])
+    assert next_reminder(habit, NOW) == datetime(2026, 10, 7, 18, 0)
+    assert next_reminder(habit, datetime(2026, 10, 7, 19, 0)) == datetime(2026, 10, 8, 8, 0)
+    assert next_reminder(make_habit(), NOW) is None
+
+
+def test_action_id_round_trip_with_underscores_in_the_habit_id() -> None:
+    from custom_components.tracksince.logic.reminders import action_id, parse_action_id
+
+    value = action_id("DONE", "my_habit_id", TODAY)
+    assert value == "TRACKSINCE_DONE_my_habit_id_2026-10-07"
+    assert parse_action_id(value) == ("DONE", "my_habit_id", TODAY)
+
+
+def test_parse_action_id_rejects_other_ids() -> None:
+    from custom_components.tracksince.logic.reminders import parse_action_id
+
+    for value in (
+        "URI",
+        "OTHER_DONE_x_2026-10-07",
+        "TRACKSINCE_DONE_x_notadate",
+        "TRACKSINCE_DONE_2026-10-07",
+        "TRACKSINCE__x_2026-10-07",
+        None,
+        5,
+    ):
+        assert parse_action_id(value) is None

@@ -29,11 +29,13 @@
         "title": "Personinställningar",
         "data": {
           "person": "Personentitet",
-          "notify_devices": "Telefoner att notifiera"
+          "notify_devices": "Telefoner att notifiera",
+          "notifications_enabled": "Skicka påminnelser"
         },
         "data_description": {
           "person": "Valfritt. Koppla profilen till en person i Home Assistant.",
-          "notify_devices": "Mobilappsenheter som får personens påminnelser."
+          "notify_devices": "Mobilappsenheter som får personens påminnelser.",
+          "notifications_enabled": "Stäng av för att behålla vanorna men sluta skicka påminnelser till den här personen."
         }
       }
     }

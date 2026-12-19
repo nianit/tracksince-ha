@@ -6,6 +6,7 @@ DOMAIN = "tracksince"
 CONF_NAME = "name"
 CONF_PERSON = "person"
 CONF_NOTIFY_DEVICES = "notify_devices"
+CONF_NOTIFICATIONS_ENABLED = "notifications_enabled"
 
 # Config subentries (one per habit)
 SUBENTRY_HABIT = "habit"

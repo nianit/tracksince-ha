@@ -77,7 +77,10 @@ async def test_options_flow_changes_settings(hass: HomeAssistant, make_entry, se
         result["flow_id"], {"notify_devices": ["device_2", "device_3"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {"notify_devices": ["device_2", "device_3"]}
+    assert entry.options == {
+        "notify_devices": ["device_2", "device_3"],
+        "notifications_enabled": True,
+    }
 
     # Changed options reload the entry.
     await hass.async_block_till_done()

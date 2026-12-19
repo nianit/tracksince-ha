@@ -44,7 +44,14 @@ from homeassistant.helpers.selector import (
 from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
-from .const import CONF_NAME, CONF_NOTIFY_DEVICES, CONF_PERSON, DOMAIN, SUBENTRY_HABIT
+from .const import (
+    CONF_NAME,
+    CONF_NOTIFICATIONS_ENABLED,
+    CONF_NOTIFY_DEVICES,
+    CONF_PERSON,
+    DOMAIN,
+    SUBENTRY_HABIT,
+)
 from .logic.models import (
     DEFAULT_ICON,
     Habit,
@@ -161,13 +168,22 @@ class TrackSinceConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class TrackSinceOptionsFlow(OptionsFlow):
-    """Change the linked ``person`` entity and the phones that get notifications."""
+    """Change the linked ``person`` entity, the phones and whether reminders are sent."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(data=_settings_from_input(user_input))
+            options = _settings_from_input(user_input)
+            options[CONF_NOTIFICATIONS_ENABLED] = bool(
+                user_input.get(CONF_NOTIFICATIONS_ENABLED, True)
+            )
+            return self.async_create_entry(data=options)
 
-        schema = probatio.Schema(_settings_fields())
+        schema = probatio.Schema(
+            {
+                **_settings_fields(),
+                probatio.Optional(CONF_NOTIFICATIONS_ENABLED, default=True): BooleanSelector(),
+            }
+        )
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(schema, self.config_entry.options),

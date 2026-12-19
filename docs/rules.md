@@ -200,8 +200,13 @@ clean" with the reason when set, otherwise "Still clean? Keep going 💪". Title
 because habit icons are `mdi:` names. `cap_times` keeps the earliest 60 items; `next_reminder_text`
 gives "Today 18:00", "Tomorrow 07:30" or "Fri 9 Oct 18:00".
 
+`is_due_now(h, now)` says whether a reminder would still make sense right now (used when a timer
+fires or a snooze ends). `next_reminder(h, now)` is the first upcoming moment. `action_id` /
+`parse_action_id` build and read the notification button ids
+`TRACKSINCE_<ACTION>_<habit id>_<yyyy-mm-dd>`.
+
 Whether and how a reminder is actually sent (to which phone, with which buttons) is the Home
-Assistant layer's job and is described elsewhere.
+Assistant layer's job: see [reminders.md](reminders.md).
 
 ## Organisation
 

@@ -29,11 +29,13 @@
         "title": "Person settings",
         "data": {
           "person": "Person entity",
-          "notify_devices": "Phones to notify"
+          "notify_devices": "Phones to notify",
+          "notifications_enabled": "Send reminders"
         },
         "data_description": {
           "person": "Optional. Link the profile to a Home Assistant person.",
-          "notify_devices": "Mobile app devices that receive this person's reminders."
+          "notify_devices": "Mobile app devices that receive this person's reminders.",
+          "notifications_enabled": "Turn off to keep the habits but stop all reminder notifications for this person."
         }
       }
     }

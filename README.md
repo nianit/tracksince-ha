@@ -10,8 +10,11 @@ one config subentry per habit. UI texts are available in English and Swedish.
 progress, points) and buttons (done, rest, +1, undo, slipped); every person has score and level
 sensors, a **Today** to-do list and a **history calendar**. Habits can be logged from automations
 and scripts with the `tracksince.*` **actions**, and every change fires a `tracksince_logged`
-event. Reminders, milestone events and the dashboard come in the next phases. See
+event. Milestone events and the dashboard come in the next phases. See
 [docs/entities.md](docs/entities.md) and [docs/actions.md](docs/actions.md).
+
+**Phase 5 – reminders.** Each habit's reminder times send an actionable notification to the
+person's phones, with buttons that log the habit. See [docs/reminders.md](docs/reminders.md).
 
 * **Phase 1 – pure logic.** The habit rules (schedules, rest days, streaks, scoring, milestones,
   stats, bad-habit tracking, reminder times, English/Swedish status texts) are pure Python in
@@ -24,6 +27,8 @@ event. Reminders, milestone events and the dashboard come in the next phases. Se
   and the history calendar, all in English and Swedish. See [docs/entities.md](docs/entities.md).
 * **Phase 4 – actions and events.** `tracksince.log`, `rest`, `slip`, `undo`, `add_value` and
   `get_history`, plus the `tracksince_logged` event. See [docs/actions.md](docs/actions.md).
+* **Phase 5 – reminders.** Actionable phone notifications at the reminder times, only while the
+  habit is still due. See [docs/reminders.md](docs/reminders.md).
 
 ## Add a person and habits
 
@@ -51,6 +56,25 @@ event. Reminders, milestone events and the dashboard come in the next phases. Se
   them from a notification.
 * **History:** the person's **History** calendar shows done days (✓), rest days (💤) and slips (✕).
 * Archived habits have no entities; their history stays in the calendar and in the score.
+
+## Reminders on your phone
+
+Reminders are sent to the phones you pick for the person: **Settings → Devices & services →
+TrackSince → Configure** (or when adding the person) → *Phones to notify*. Choose the Companion
+app device(s) of that person; several phones are fine. *Send reminders* turns all reminders of the
+person off without removing the habits or phones.
+
+At each reminder time of a habit, **if the habit is still due**, the phone gets a notification
+with buttons:
+
+* good habit: **Done**, **Rest**, **Snooze 1 h**
+* numeric good habit: **+1**, **Done** (sets the whole target), **Snooze 1 h**
+* bad habit: **Still clean ✓**, **Slipped**, **Snooze 1 h**
+
+Logging the habit from anywhere (a button, the Today list, an action, a notification) removes its
+notification again. Button texts and messages follow the Home Assistant language (English or
+Swedish). If no phone can be found a warning is logged once. How it works, Android notes and
+limits: [docs/reminders.md](docs/reminders.md).
 
 ## Actions and events
 

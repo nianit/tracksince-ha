@@ -19,7 +19,8 @@ supplies `today`/`now` (Home Assistant's local time zone) and persists the resul
 ## Entries and subentries
 
 * **Config entry = one person.** `data = {"name": ...}`; `options = {"person": "person.x",
-  "notify_devices": [<device ids>]}` (`person` is left out when empty). The unique id is the
+  "notify_devices": [<device ids>], "notifications_enabled": true}` (`person` is left out when
+  empty; `notifications_enabled` is written by the options flow, default true). The unique id is the
   slugified name, so the same name cannot be added twice. The **Configure** button opens the
   options flow, which replaces the options.
 * **Config subentry (type `habit`) = one habit.** `subentry.data` is the habit *definition* in the
@@ -70,6 +71,15 @@ ConfigEntry[TrackSinceRuntime]`).
 * Milestones: new awards are collected in `recent_awards`; `_async_handle_awards` is the hook
   where phase 6 fires `tracksince_milestone`.
 * `async_shutdown()`: stops the midnight timer and writes pending changes (called on unload).
+
+## Reminders
+
+`notify.py` holds `TrackSinceNotifier`, created in `async_setup_entry` after `runtime.async_start()`
+and stopped through `entry.async_on_unload`. It subscribes to the runtime listeners (reschedule on
+every change and at midnight), to `mobile_app_notification_action` (button taps) and to
+`tracksince_logged` (clear the notification). One `async_track_point_in_time` timer per habit
+for its next reminder; sends go to `notify.mobile_app_<slug>` services resolved from the options'
+device ids. Details in [reminders.md](reminders.md).
 
 ## Entities
 
