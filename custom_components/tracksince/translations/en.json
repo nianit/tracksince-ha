@@ -143,6 +143,82 @@
       }
     }
   },
+  "entity": {
+    "sensor": {
+      "days_since": {
+        "name": "Days since"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "OK",
+          "due": "Due",
+          "overdue": "Overdue",
+          "slipped": "Slipped",
+          "rest": "Rest day"
+        }
+      },
+      "current_streak": {
+        "name": "Current streak"
+      },
+      "best_streak": {
+        "name": "Best streak"
+      },
+      "clean_run": {
+        "name": "Clean run"
+      },
+      "best_run": {
+        "name": "Best clean run"
+      },
+      "today_progress": {
+        "name": "Today's progress"
+      },
+      "points": {
+        "name": "Points"
+      },
+      "total_score": {
+        "name": "Total score"
+      },
+      "level": {
+        "name": "Level"
+      }
+    },
+    "button": {
+      "done": {
+        "name": "Done"
+      },
+      "rest": {
+        "name": "Rest day"
+      },
+      "plus_one": {
+        "name": "Add one"
+      },
+      "undo_today": {
+        "name": "Undo today"
+      },
+      "slipped": {
+        "name": "Log slip"
+      }
+    },
+    "todo": {
+      "today": {
+        "name": "Today"
+      }
+    },
+    "calendar": {
+      "history": {
+        "name": "History"
+      }
+    }
+  },
+  "exceptions": {
+    "habit_not_found": {
+      "message": "The habit \"{habit}\" was not found or is archived."
+    },
+    "todo_not_editable": {
+      "message": "Habits cannot be added to or removed from this list. Add or edit habits on the TrackSince integration page."
+    }
+  },
   "selector": {
     "habit_kind": {
       "options": {

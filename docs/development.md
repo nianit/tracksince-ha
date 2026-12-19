@@ -16,7 +16,7 @@
 
 `tests/logic/` mirrors the app's Jest suites (`test_logic.py`, `test_schedule.py`,
 `test_numeric.py`, `test_badhabits.py`, `test_milestones.py`, `test_stats.py`,
-`test_reminders.py`, `test_organisation.py`) with the same inputs and expected numbers, plus
+`test_reminders.py`, `test_organisation.py`, `test_mutations.py`) with the same inputs and expected numbers, plus
 `test_models.py` (dict round-trips) and `test_format.py` (Swedish texts). They use a fixed
 `TODAY = date(2026, 10, 7)` (a Wednesday) and `NOW = 12:00` that same day, defined with the
 `make_habit`/`ago` helpers in `tests/logic/factories.py`. When you change a rule, change the test
@@ -50,10 +50,24 @@ custom integrations, so no extra conftest is needed.
   listeners, milestones, the midnight refresh (`async_fire_time_changed`), cleanup of removed
   habits and of the Store file.
 
+### What the HA tests cover (phase 3)
+
+* `test_sensor.py`: the sensors of good, bad and numeric habits (values, units, options), the rest
+  status, person score and level, one device per habit, archived habits without entities.
+* `test_button.py`: every button (`button.press`) and the sensors that follow; repeated presses.
+* `test_todo.py`: which habits are listed, `todo.update_item` to check and uncheck (numeric habits
+  get their target), add/remove rejected.
+* `test_calendar.py`: `calendar.get_events` returns done, rest and slip days for the range.
+* `test_day_rollover.py`: with the `freezer` fixture (pytest-freezer) the time moves past midnight
+  and `async_fire_time_changed` makes days since, status and the to-do list change.
+
 Shared fixtures are in `tests/ha/conftest.py`: `make_entry([Habit, ...])` creates a person with
 habit subentries (the `Habit.id` becomes the subentry id), `setup_entry(entry)` sets it up, and an
 autouse fixture unloads loaded entries after each test so no timers linger. History can be
 pre-seeded through the `hass_storage` fixture under the key `tracksince.<entry_id>`.
+`entity_id(platform, unique_id)` finds an entity id through the registry (unique ids are
+`<subentry_id>_<key>` for habits and `<entry_id>_<key>` for the person), so tests do not depend on
+how names are slugified.
 
 ### Home Assistant API notes
 

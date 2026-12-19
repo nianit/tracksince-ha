@@ -1,0 +1,70 @@
+{
+  "entity": {
+    "sensor": {
+      "days_since": {
+        "default": "mdi:calendar-clock"
+      },
+      "status": {
+        "default": "mdi:flag-outline",
+        "state": {
+          "ok": "mdi:check-circle-outline",
+          "due": "mdi:clock-alert-outline",
+          "overdue": "mdi:alert-circle-outline",
+          "slipped": "mdi:close-circle-outline",
+          "rest": "mdi:sleep"
+        }
+      },
+      "current_streak": {
+        "default": "mdi:fire"
+      },
+      "best_streak": {
+        "default": "mdi:trophy"
+      },
+      "clean_run": {
+        "default": "mdi:shield-check-outline"
+      },
+      "best_run": {
+        "default": "mdi:trophy-outline"
+      },
+      "today_progress": {
+        "default": "mdi:progress-check"
+      },
+      "points": {
+        "default": "mdi:star-circle-outline"
+      },
+      "total_score": {
+        "default": "mdi:star-circle"
+      },
+      "level": {
+        "default": "mdi:stairs-up"
+      }
+    },
+    "button": {
+      "done": {
+        "default": "mdi:check"
+      },
+      "rest": {
+        "default": "mdi:sleep"
+      },
+      "plus_one": {
+        "default": "mdi:plus-circle-outline"
+      },
+      "undo_today": {
+        "default": "mdi:undo"
+      },
+      "slipped": {
+        "default": "mdi:close-circle-outline"
+      }
+    },
+    "todo": {
+      "today": {
+        "default": "mdi:format-list-checks"
+      }
+    },
+    "calendar": {
+      "history": {
+        "default": "mdi:calendar-check"
+      }
+    }
+  }
+}

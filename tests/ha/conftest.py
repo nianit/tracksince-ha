@@ -10,6 +10,7 @@ pytest.importorskip("pytest_homeassistant")
 
 from homeassistant.config_entries import ConfigEntryState  # noqa: E402
 from homeassistant.core import HomeAssistant  # noqa: E402
+from homeassistant.helpers import entity_registry as er  # noqa: E402
 from homeassistant.util import slugify  # noqa: E402
 from pytest_homeassistant.common import MockConfigEntry  # noqa: E402
 
@@ -73,3 +74,15 @@ def setup_entry(hass: HomeAssistant) -> Callable[[MockConfigEntry], Any]:
         return entry
 
     return _setup
+
+
+@pytest.fixture
+def entity_id(hass: HomeAssistant) -> Callable[[str, str], str]:
+    """Look up an entity id by platform and unique id (``<subentry or entry id>_<key>``)."""
+
+    def _lookup(platform: str, unique_id: str) -> str:
+        found = er.async_get(hass).async_get_entity_id(platform, DOMAIN, unique_id)
+        assert found is not None, f"no {platform} entity with unique id {unique_id}"
+        return found
+
+    return _lookup

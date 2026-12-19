@@ -5,15 +5,21 @@ from __future__ import annotations
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN
+from .const import DOMAIN, SUBENTRY_HABIT
 from .runtime import TrackSinceConfigEntry, TrackSinceRuntime
 from .store import TrackSinceStore
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-PLATFORMS: list[Platform] = []
+PLATFORMS: list[Platform] = [
+    Platform.SENSOR,
+    Platform.BUTTON,
+    Platform.TODO,
+    Platform.CALENDAR,
+]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -27,6 +33,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: TrackSinceConfigEntry) -
     await runtime.async_load()
     entry.runtime_data = runtime
 
+    _async_remove_archived_devices(hass, runtime)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     runtime.async_start()
 
@@ -51,3 +58,16 @@ async def async_remove_entry(hass: HomeAssistant, entry: TrackSinceConfigEntry) 
 async def _async_reload_on_update(hass: HomeAssistant, entry: TrackSinceConfigEntry) -> None:
     """Reload the entry when it, or one of its subentries, changed."""
     hass.config_entries.async_schedule_reload(entry.entry_id)
+
+
+def _async_remove_archived_devices(hass: HomeAssistant, runtime: TrackSinceRuntime) -> None:
+    """Archived habits have no entities: remove the device (and entities) left from before.
+
+    Entities that a platform no longer adds would otherwise stay in the registry as unavailable.
+    """
+    registry = dr.async_get(hass)
+    for subentry_id, subentry in runtime.entry.subentries.items():
+        if subentry.subentry_type != SUBENTRY_HABIT or not runtime.habits[subentry_id].archived:
+            continue
+        if device := registry.async_get_device(identifiers={(DOMAIN, subentry_id)}):
+            registry.async_remove_device(device.id)

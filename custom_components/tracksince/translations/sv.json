@@ -143,6 +143,82 @@
       }
     }
   },
+  "entity": {
+    "sensor": {
+      "days_since": {
+        "name": "Dagar sedan"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "Ok",
+          "due": "Ska göras",
+          "overdue": "Försenad",
+          "slipped": "Återfall",
+          "rest": "Vilodag"
+        }
+      },
+      "current_streak": {
+        "name": "Nuvarande svit"
+      },
+      "best_streak": {
+        "name": "Längsta svit"
+      },
+      "clean_run": {
+        "name": "Ren period"
+      },
+      "best_run": {
+        "name": "Längsta rena period"
+      },
+      "today_progress": {
+        "name": "Dagens framsteg"
+      },
+      "points": {
+        "name": "Poäng"
+      },
+      "total_score": {
+        "name": "Totala poäng"
+      },
+      "level": {
+        "name": "Nivå"
+      }
+    },
+    "button": {
+      "done": {
+        "name": "Klar"
+      },
+      "rest": {
+        "name": "Vilodag"
+      },
+      "plus_one": {
+        "name": "Lägg till en"
+      },
+      "undo_today": {
+        "name": "Ångra idag"
+      },
+      "slipped": {
+        "name": "Logga återfall"
+      }
+    },
+    "todo": {
+      "today": {
+        "name": "Idag"
+      }
+    },
+    "calendar": {
+      "history": {
+        "name": "Historik"
+      }
+    }
+  },
+  "exceptions": {
+    "habit_not_found": {
+      "message": "Vanan ”{habit}” hittades inte eller är arkiverad."
+    },
+    "todo_not_editable": {
+      "message": "Vanor kan inte läggas till eller tas bort i den här listan. Lägg till eller ändra vanor på TrackSince-integrationens sida."
+    }
+  },
   "selector": {
     "habit_kind": {
       "options": {
