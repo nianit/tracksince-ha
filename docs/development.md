@@ -53,9 +53,13 @@ Home Assistant 2026.12 replaced `voluptuous` with `probatio`, so config flows im
 
 ## hassfest and HACS
 
-The `hassfest` job validates `manifest.json`, `strings.json` and translations. HACS validation is
-commented out in the workflow because it only works on public repositories; enable it (and add
-`brand/icon.png` and releases) when publishing to the Marketplace.
+The `hassfest` job validates `manifest.json`, `strings.json` and translations. The `hacs` job checks
+what HACS needs from the repository.
+
+## Releasing
+
+Raise `version` in `manifest.json`, push, and when CI is green create a GitHub release with the same
+version as its tag (`v0.2.0`). HACS offers releases to users; a tag alone is not enough.
 
 ## Deploying
 

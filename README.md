@@ -5,8 +5,8 @@ numeric goals (for example 8 glasses of water), streaks, points and levels, mile
 phone reminders with action buttons, and a history calendar. One config entry per person, one
 config subentry per habit. English and Swedish.
 
-**Status: version 0.2.0.** Not yet run on a live instance; it is tested with automated tests and in CI against Home Assistant
-2026.12. It is installed by hand for now (see below); HACS comes when the repository is public.
+**Status: early (0.2.0).** Covered by automated tests against Home Assistant 2026.12, but not yet
+used much on live instances.
 
 ## What you get
 
@@ -20,9 +20,10 @@ config subentry per habit. English and Swedish.
 
 ## Install
 
-Manual install from this repository: the **Samba share** add-on plus
-`scripts/Deploy-TrackSince.ps1`, or a zip with `-Zip`. Then restart Home Assistant and add the
-integration. Step by step, with troubleshooting: **[docs/install.md](docs/install.md)**.
+Add `https://github.com/nianit/tracksince-ha` as a custom repository (type *Integration*) in HACS /
+the Marketplace, install **TrackSince**, restart Home Assistant and add the integration. Requires
+Home Assistant 2026.12 or newer. Step by step, manual install and troubleshooting:
+**[docs/install.md](docs/install.md)**.
 
 ## First setup
 
@@ -103,3 +104,7 @@ TrackSince for Home Assistant was developed by Niclas Andersson with the help of
 assistants (Anthropic's Claude), which wrote most of the code and documentation under his
 direction. The habit rules are covered by automated tests, and the integration is tested in CI
 against Home Assistant 2026.12.
+
+## License
+
+[MIT](LICENSE)

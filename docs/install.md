@@ -1,10 +1,19 @@
 # Install
 
-TrackSince is installed by hand as a custom integration: the folder `custom_components/tracksince`
-must end up in Home Assistant's `/config/custom_components/`. Requires Home Assistant 2026.12 or
-newer. (HACS will be possible when the repository is public.)
+Requires Home Assistant 2026.12 or newer.
 
-## Option A: Samba share (recommended)
+## HACS / Marketplace (recommended)
+
+1. Open HACS (the Marketplace in Home Assistant 2026.11 and newer), the three-dot menu at the top
+   right → **Custom repositories**.
+2. Repository: `https://github.com/nianit/tracksince-ha`, type: **Integration** → **Add**.
+3. Find **TrackSince** in the list, open it and choose **Download**.
+4. Restart Home Assistant: Settings → System → Restart.
+
+The options below are for installing by hand: the folder `custom_components/tracksince` must end up
+in Home Assistant's `/config/custom_components/`.
+
+## By hand: Samba share
 
 1. In Home Assistant: Settings → Add-ons → Add-on store → **Samba share**. Install it, set a
    username and password in its *Configuration*, and start it.
@@ -23,7 +32,7 @@ newer. (HACS will be possible when the repository is public.)
 4. Restart Home Assistant: Settings → System → Restart (a full restart; reloading is not enough
    the first time).
 
-## Option B: zip file
+## By hand: zip file
 
 1. `.\scripts\Deploy-TrackSince.ps1 -Zip` creates `dist\tracksince-<version>.zip`.
 2. Install **Studio Code Server** or **File editor** (Settings → Add-ons), upload the zip into
@@ -38,7 +47,7 @@ After the restart, follow [First setup in the README](../README.md#first-setup).
 
 ## Updating and removing
 
-* Update: run the deploy script (or upload a new zip) and restart Home Assistant. Settings and
+* Update: HACS offers new releases; by hand, run the deploy script (or upload a new zip) and restart Home Assistant. Settings and
   history are kept.
 * Remove: delete the integration entry (this deletes that person's history), then delete the
   `custom_components/tracksince` folder.

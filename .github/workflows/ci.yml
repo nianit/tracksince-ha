@@ -32,11 +32,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: home-assistant/actions/hassfest@master
 
-  # HACS validation only works on public repositories. Enable this job when the
-  # repo goes public (needs brand/icon.png and a GitHub release as well).
-  # hacs:
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: hacs/action@main
-  #       with:
-  #         category: integration
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
