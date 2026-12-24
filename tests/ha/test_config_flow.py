@@ -1,11 +1,17 @@
 """Config flow and options flow of a TrackSince person."""
 
+import pytest
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.tracksince.config_flow import HabitSubentryFlow, TrackSinceConfigFlow
 from custom_components.tracksince.const import DOMAIN
+
+
+@pytest.fixture(autouse=True)
+def person(hass: HomeAssistant) -> None:
+    hass.states.async_set("person.niclas_a", "home", {"friendly_name": "Niclas"})
 
 
 async def test_create_person(hass: HomeAssistant) -> None:
@@ -15,11 +21,11 @@ async def test_create_person(hass: HomeAssistant) -> None:
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {"name": "Niclas", "notify_devices": ["device_1", "device_2"]},
+        {"person": "person.niclas_a", "notify_devices": ["device_1", "device_2"]},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Niclas"
-    assert result["data"] == {"name": "Niclas"}
+    assert result["data"] == {"name": "Niclas", "person": "person.niclas_a"}
     assert result["options"] == {"notify_devices": ["device_1", "device_2"]}
 
     entry = result["result"]
@@ -30,21 +36,25 @@ async def test_create_person(hass: HomeAssistant) -> None:
     assert entry.runtime_data.habits == {}
 
 
-async def test_create_person_with_name_only(hass: HomeAssistant) -> None:
+async def test_create_person_without_phones(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"name": "Anna"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"person": "person.niclas_a"}
+    )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["options"] == {"notify_devices": []}
     await hass.async_block_till_done()
 
 
-async def test_blank_name_is_rejected(hass: HomeAssistant) -> None:
+async def test_missing_person_is_rejected(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"name": "   "})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"person": "person.gone"}
+    )
 
     assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"name": "name_required"}
+    assert result["errors"] == {"person": "person_not_found"}
 
 
 async def test_duplicate_person_aborts(hass: HomeAssistant, make_entry) -> None:
@@ -52,7 +62,7 @@ async def test_duplicate_person_aborts(hass: HomeAssistant, make_entry) -> None:
 
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"name": "  NICLAS "}
+        result["flow_id"], {"person": "person.niclas_a"}
     )
 
     assert result["type"] is FlowResultType.ABORT

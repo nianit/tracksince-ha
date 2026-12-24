@@ -18,7 +18,7 @@ supplies `today`/`now` (Home Assistant's local time zone) and persists the resul
 
 ## Entries and subentries
 
-* **Config entry = one person.** `data = {"name": ...}`; `options = {"notify_devices": [<device ids>],
+* **Config entry = one person.** `data = {"name": ..., "person": "person.x"}` (picked from the Home Assistant persons); `options = {"notify_devices": [<device ids>],
   "notifications_enabled": true}` (`notifications_enabled` is written by the options flow, default
   true). The unique id is the
   slugified name, so the same name cannot be added twice. The **Configure** button opens the

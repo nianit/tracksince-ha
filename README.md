@@ -27,8 +27,8 @@ Home Assistant 2026.12 or newer. Step by step, manual install and troubleshootin
 
 ## First setup
 
-1. Settings → Devices & services → Add integration → **TrackSince**. Enter the person's name;
-   optionally pick the phones (Companion app devices) for reminders. One entry per person.
+1. Settings → Devices & services → Add integration → **TrackSince**. Pick an existing Home
+   Assistant person; optionally pick the phones (Companion app devices) for reminders. One entry per person.
 2. On the entry choose **Add habit**:
    * **Good habit:** name, icon, points per day, the schedule (every N days,
      certain weekdays, or N times per week), an optional daily target with a unit, up to three

@@ -28,6 +28,8 @@ from homeassistant.helpers.selector import (
     BooleanSelector,
     DeviceSelector,
     DeviceSelectorConfig,
+    EntitySelector,
+    EntitySelectorConfig,
     IconSelector,
     NumberSelector,
     NumberSelectorConfig,
@@ -47,6 +49,7 @@ from .const import (
     CONF_NAME,
     CONF_NOTIFICATIONS_ENABLED,
     CONF_NOTIFY_DEVICES,
+    CONF_PERSON,
     DOMAIN,
     SUBENTRY_HABIT,
 )
@@ -121,26 +124,33 @@ def _settings_from_input(user_input: dict[str, Any]) -> dict[str, Any]:
 
 
 class TrackSinceConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Add a person. The person then adds their habits as subentries."""
+    """Pick a Home Assistant person. The person then adds their habits as subentries."""
 
     VERSION = 1
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            name = user_input[CONF_NAME].strip()
-            if not name:
-                errors[CONF_NAME] = "name_required"
+            person = self.hass.states.get(user_input[CONF_PERSON])
+            if person is None:
+                errors[CONF_PERSON] = "person_not_found"
             else:
-                await self.async_set_unique_id(slugify(name))
+                await self.async_set_unique_id(slugify(person.name))
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(
-                    title=name,
-                    data={CONF_NAME: name},
+                    title=person.name,
+                    data={CONF_NAME: person.name, CONF_PERSON: person.entity_id},
                     options=_settings_from_input(user_input),
                 )
 
-        schema = probatio.Schema({probatio.Required(CONF_NAME): str, **_settings_fields()})
+        schema = probatio.Schema(
+            {
+                probatio.Required(CONF_PERSON): EntitySelector(
+                    EntitySelectorConfig(domain="person")
+                ),
+                **_settings_fields(),
+            }
+        )
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(schema, user_input),

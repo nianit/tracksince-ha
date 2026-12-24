@@ -4,6 +4,7 @@ DOMAIN = "tracksince"
 
 # Config entry (one per person)
 CONF_NAME = "name"
+CONF_PERSON = "person"
 CONF_NOTIFY_DEVICES = "notify_devices"
 CONF_NOTIFICATIONS_ENABLED = "notifications_enabled"
 CONF_CELEBRATE_MILESTONES = "celebrate_milestones"

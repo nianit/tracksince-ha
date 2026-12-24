@@ -3,22 +3,22 @@
     "step": {
       "user": {
         "title": "Lägg till person",
-        "description": "Skapa en TrackSince-profil för en person i hushållet. Personens vanor lägger du till efteråt från integrationssidan.",
+        "description": "Välj en person från Home Assistant. Personens vanor lägger du till efteråt från integrationssidan.",
         "data": {
-          "name": "Namn",
+          "person": "Person",
           "notify_devices": "Telefoner att notifiera"
         },
         "data_description": {
-          "name": "Visas som profilens namn, till exempel personens förnamn.",
+          "person": "Profilen får personens namn. Personer hanteras under Inställningar → Personer.",
           "notify_devices": "Valfritt. Mobilappsenheter som får personens påminnelser."
         }
       }
     },
     "error": {
-      "name_required": "Ange ett namn."
+      "person_not_found": "Personen finns inte längre."
     },
     "abort": {
-      "already_configured": "En person med det namnet är redan tillagd."
+      "already_configured": "Personen är redan tillagd."
     }
   },
   "options": {

@@ -3,22 +3,22 @@
     "step": {
       "user": {
         "title": "Add person",
-        "description": "Create a TrackSince profile for one person in the household. Add the person's habits afterwards from the integration page.",
+        "description": "Pick a person from Home Assistant. Add the person's habits afterwards from the integration page.",
         "data": {
-          "name": "Name",
+          "person": "Person",
           "notify_devices": "Phones to notify"
         },
         "data_description": {
-          "name": "Shown as the name of the profile, for example the person's first name.",
+          "person": "The profile gets this person's name. Persons are managed under Settings → People.",
           "notify_devices": "Optional. Mobile app devices that receive this person's reminders."
         }
       }
     },
     "error": {
-      "name_required": "Enter a name."
+      "person_not_found": "That person no longer exists."
     },
     "abort": {
-      "already_configured": "A person with this name is already set up."
+      "already_configured": "This person is already set up."
     }
   },
   "options": {
