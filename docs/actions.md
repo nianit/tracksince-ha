@@ -179,48 +179,5 @@ with days already clean fires every level it passes at once, lowest first.
 | `day` | The day the badge was awarded, ISO date. |
 | `bonus` | Bonus points of this badge: points per day × level ÷ 2, rounded half up. |
 
-Examples (flash a light for a new badge, morning summary, NFC tag) are in
+More examples (flash a light for a new badge, morning summary, NFC tag) are in
 [automations.md](automations.md).
-
-### Automation example
-
-Cheer on a good habit and nudge after a slip:
-
-```yaml
-automation:
-  - alias: "TrackSince feedback"
-    triggers:
-      - trigger: event
-        event_type: tracksince_logged
-        event_data:
-          action: done
-      - trigger: event
-        event_type: tracksince_logged
-        event_data:
-          action: slip
-    actions:
-      - action: notify.notify
-        data:
-          message: >-
-            {% if trigger.event.data.action == 'slip' %}
-              {{ trigger.event.data.person }} slipped on {{ trigger.event.data.habit_name }}.
-              Tomorrow is a new day.
-            {% else %}
-              {{ trigger.event.data.person }} did {{ trigger.event.data.habit_name }}!
-            {% endif %}
-```
-
-Log from a motion sensor or NFC tag:
-
-```yaml
-automation:
-  - alias: "Stretch done when the mat is used"
-    triggers:
-      - trigger: state
-        entity_id: binary_sensor.yoga_mat_in_use
-        to: "on"
-    actions:
-      - action: tracksince.log
-        target:
-          entity_id: button.stretch_done
-```

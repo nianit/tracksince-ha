@@ -1,4 +1,4 @@
-"""Port of habit-tracker src/__tests__/logic.test.ts."""
+"""Dates, logging, status, streaks, scoring and attention order."""
 
 from dataclasses import FrozenInstanceError, replace
 from datetime import date, timedelta
@@ -10,11 +10,9 @@ from custom_components.tracksince.logic.dates import (
     add_days,
     day_key,
     days_between,
-    month_grid,
-    parse_day,
 )
 from custom_components.tracksince.logic.format import status_text
-from custom_components.tracksince.logic.models import Habit
+from custom_components.tracksince.logic.models import Entry, Habit
 from custom_components.tracksince.logic.schedule import (
     can_log,
     days_since,
@@ -23,7 +21,7 @@ from custom_components.tracksince.logic.schedule import (
 )
 from custom_components.tracksince.logic.scoring import (
     habit_score,
-    level_info,
+    level,
     sort_by_attention,
     total_score,
 )
@@ -47,12 +45,6 @@ def test_day_key_formats_dates_with_padding() -> None:
     assert day_key(date(2026, 1, 5)) == "2026-01-05"
 
 
-def test_parse_day_round_trips_with_day_key() -> None:
-    d = parse_day("2026-03-09")
-    assert (d.year, d.month, d.day) == (2026, 3, 9)
-    assert day_key(d) == "2026-03-09"
-
-
 def test_add_days_crosses_month_and_year_boundaries() -> None:
     assert day_key(add_days(date(2026, 1, 31), 1)) == "2026-02-01"
     assert day_key(add_days(date(2026, 1, 1), -1)) == "2025-12-31"
@@ -60,7 +52,6 @@ def test_add_days_crosses_month_and_year_boundaries() -> None:
 
 
 def test_days_between_is_signed() -> None:
-    # The Jest test also checked that time of day is ignored; days are plain dates here.
     assert days_between(date(2026, 10, 7), date(2026, 10, 8)) == 1
     assert days_between(date(2026, 10, 8), date(2026, 10, 7)) == -1
     assert days_between(date(2026, 10, 7), date(2026, 10, 7)) == 0
@@ -108,36 +99,6 @@ def test_can_log_bad_habits_only_from_start_good_habits_any_past_day() -> None:
     assert can_log(make_habit(kind="bad", start=start), ago(6), TODAY) is False
     assert can_log(make_habit(kind="bad", start=start), start, TODAY) is True
     assert can_log(make_habit(kind="good", start=start), ago(6), TODAY) is True
-
-
-# ---------- monthGrid ----------
-
-
-def test_month_grid_is_monday_first_with_none_padding_and_multiple_of_7() -> None:
-    # October 2026 starts on Thursday -> 3 leading Nones, 31 days -> 34 -> padded to 35
-    g = month_grid(2026, 10)
-    assert len(g) % 7 == 0
-    assert len(g) == 35
-    assert g[:3] == [None, None, None]
-    assert g[3] == date(2026, 10, 1)
-    assert len([c for c in g if c]) == 31
-    assert g[34] is None
-
-
-def test_month_grid_has_no_leading_padding_when_month_starts_on_monday() -> None:
-    # June 2026 starts on Monday
-    g = month_grid(2026, 6)
-    assert g[0] == date(2026, 6, 1)
-    assert len(g) % 7 == 0
-
-
-def test_month_grid_handles_a_sunday_start() -> None:
-    # February 2026 starts on Sunday, 28 days
-    g = month_grid(2026, 2)
-    assert all(c is None for c in g[:6])
-    assert g[6] == date(2026, 2, 1)
-    assert len(g) % 7 == 0
-    assert len([c for c in g if c]) == 28
 
 
 # ---------- daysSince ----------
@@ -320,15 +281,8 @@ def test_total_score_sums_habits() -> None:
     assert total_score([], TODAY) == 0
 
 
-def test_level_info() -> None:
-    def info(score: int) -> tuple[int, float, int]:
-        i = level_info(score)
-        return (i.level, i.progress, i.to_next)
-
-    assert info(0) == (1, 0, 100)
-    assert info(250) == (3, 0.5, 50)
-    assert info(99) == (1, 0.99, 1)
-    assert level_info(100).level == 2
+def test_level_is_one_per_100_points() -> None:
+    assert [level(score) for score in (0, 99, 100, 250)] == [1, 1, 2, 3]
 
 
 # ---------- sortByAttention ----------
@@ -346,8 +300,23 @@ def test_sort_by_attention_orders_overdue_slipped_due_ok_stable_no_mutation() ->
     assert [h.id for h in given] == ["ok1", "due", "slipped", "overdue", "ok2"]
 
 
+def test_sort_by_attention_uses_order_within_a_status_group() -> None:
+    done = {TODAY: Entry()}
+    ok_late = make_habit(id="okLate", name="A", order=2, entries=done)
+    ok_early = make_habit(id="okEarly", name="Z", order=0, entries=done)
+    overdue = make_habit(id="overdue", name="M", order=5)
+    result = sort_by_attention([ok_late, overdue, ok_early], TODAY)
+    assert [h.id for h in result] == ["overdue", "okEarly", "okLate"]
+
+
+def test_archived_habits_still_count_toward_total_score() -> None:
+    kept = make_habit(id="kept", archived=True, log=[0])
+    live = make_habit(id="live", log=[0])
+    assert total_score([kept, live], TODAY) == 20
+
+
 def test_habits_are_frozen() -> None:
-    # Extra (not in Jest): habits are immutable; changes go through dataclasses.replace.
+    # Habits are immutable; changes go through dataclasses.replace.
     h = make_habit()
     with pytest.raises(FrozenInstanceError):
         h.name = "x"  # type: ignore[misc]

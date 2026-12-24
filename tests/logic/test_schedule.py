@@ -1,10 +1,10 @@
-"""Port of habit-tracker src/__tests__/schedule.test.ts."""
+"""Schedules, rest days, status and streaks."""
 
 from collections.abc import Iterable
 
-from factories import NOW, TODAY, ago, make_habit
+from factories import TODAY, ago, make_habit
 
-from custom_components.tracksince.logic.format import goal_text, status_text
+from custom_components.tracksince.logic.format import status_text
 from custom_components.tracksince.logic.models import (
     Habit,
     IntervalSchedule,
@@ -13,7 +13,6 @@ from custom_components.tracksince.logic.models import (
     WeekdaysSchedule,
 )
 from custom_components.tracksince.logic.schedule import (
-    cycle_day,
     days_since,
     is_on_today,
     is_scheduled,
@@ -65,16 +64,6 @@ def test_toggle_skip_sets_replaces_a_done_entry_and_removes() -> None:
     assert (entry.value, entry.at, entry.note, entry.trigger) == (None, None, None, None)
     cleared = toggle_skip(skipped, ago(0))
     assert ago(0) not in cleared.entries
-
-
-def test_cycle_day_goes_not_done_done_rest_not_done() -> None:
-    a = cycle_day(make(interval(1)), ago(1), NOW)
-    assert ago(1) in a.entries
-    assert not a.entries[ago(1)].skip
-    b = cycle_day(a, ago(1), NOW)
-    assert b.entries[ago(1)].skip is True
-    c = cycle_day(b, ago(1), NOW)
-    assert ago(1) not in c.entries
 
 
 def test_skip_days_do_not_reset_days_since() -> None:
@@ -200,11 +189,6 @@ def test_weekdays_streak_is_0_after_a_missed_scheduled_day_since_last_done() -> 
     assert current_streak(make(weekdays(0, 2), [4]), TODAY) == 0
 
 
-def test_goal_text_lists_days() -> None:
-    assert goal_text(weekdays(4, 0, 2)) == "Mon, Wed, Fri"
-    assert goal_text(weekdays(0, 1, 2, 3, 4, 5, 6)) == "every day"
-
-
 def test_dashboard_list_only_when_scheduled_today_unless_done() -> None:
     assert is_on_today(make(weekdays(0, 4), [5]), TODAY) is False  # overdue but not scheduled today
     assert is_on_today(make(weekdays(0, 4), [0]), TODAY) is True  # done today
@@ -280,7 +264,3 @@ def test_per_week_best_streak_may_be_earlier_than_the_current_one() -> None:
     h = make(per_week(2), [29, 27, 22, 20, 1])
     assert best_streak(h, TODAY) == 4
     assert current_streak(h, TODAY) == 1
-
-
-def test_per_week_goal_text() -> None:
-    assert goal_text(per_week(3)) == "3× per week"

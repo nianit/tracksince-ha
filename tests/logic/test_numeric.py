@@ -1,4 +1,4 @@
-"""Port of habit-tracker src/__tests__/numeric.test.ts."""
+"""Numeric habits: amounts, targets and points."""
 
 from dataclasses import replace
 from datetime import date
@@ -169,7 +169,7 @@ def test_set_value_sets_an_exact_amount_and_0_removes() -> None:
     assert entry_of(h, ago(1)) is None
 
 
-def test_set_value_rounds_halves_up_like_javascript() -> None:
-    # Extra: Math.round(2.5) is 3 (Python's round() would give 2).
+def test_set_value_rounds_halves_up() -> None:
+    # 2.5 becomes 3 (Python's round() would give 2).
     e = entry_of(set_value(make(), ago(1), 2.5, NOW), ago(1))
     assert e is not None and e.value == 3

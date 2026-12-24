@@ -1,9 +1,7 @@
 # Rules
 
 The habit rules, as implemented in `custom_components/tracksince/logic/` (pure Python, no Home
-Assistant imports). They are a port of the TrackSince app's TypeScript logic and are checked by
-the pytest suites in `tests/logic/`, which reuse the app's Jest cases with the same inputs and
-expected numbers.
+Assistant imports) and checked by the tests in `tests/logic/`.
 
 Conventions:
 
@@ -11,10 +9,10 @@ Conventions:
   date); logic functions never read the clock. Functions that stamp a time take `now: datetime`.
 - Weeks start on **Monday**. Weekday index: 0 = Monday ... 6 = Sunday.
 - Habits are immutable. Mutations (`toggle_day`, `set_value`, `add_value`, `toggle_skip`,
-  `cycle_day`, `log_slip`, `award_milestones`) return a **new** `Habit`;
+  `log_slip`, `award_milestones`) return a **new** `Habit`;
   `add_value`/`award_milestones` return the *same* object when nothing changes.
-- JavaScript-style rounding is used where points are rounded: halves round **up**
-  (`round_half_up`), so 2.5 becomes 3 (Python's `round` would give 2).
+- Where points and amounts are rounded, halves round **up** (`round_half_up`), so 2.5 becomes 3
+  (Python's `round` would give 2).
 
 ## Data model
 
@@ -43,8 +41,7 @@ A rest day is an entry with `skip=True` on a good habit.
 - Makes today's status `ok`.
 - Extends an interval goal by one day each (see Status).
 - On a per-week habit it counts toward the week's quota.
-- Set with `toggle_skip`, or by `cycle_day`, which cycles a good habit: *not done -> done -> rest
-  -> not done*. Adding to a numeric habit (`add_value`) replaces a rest day; subtracting from a
+- Set with `toggle_skip`. Adding to a numeric habit (`add_value`) replaces a rest day; subtracting from a
   rest day does nothing.
 - Bad habits have no rest days.
 
@@ -107,18 +104,12 @@ slipped, due, ok, using the manual order (then name) within a status.
 - `best_run`: longest gap between marks (`start` and every slip), or the current run if that is longer.
 - `clean_days`: days from `start` to today minus slip days on/after `start`, never below 0.
 
-## Live counter and savings (bad habits)
+## Slips and savings (bad habits)
 
-- `last_slip_at(h, tz=None)`: the latest slip's `at`. A slip without `at` (past days) counts from
-  midnight at the start of the *next* day. With no slips, midnight at the start of `start`. A slip
-  never moves it before `start`.
-- `clean_duration(h, now)`: whole days, hours and minutes since `last_slip_at` (in `now`'s time
-  zone), never negative. `format_duration` renders "12 d 4 h 37 min" (leading zero units dropped).
-- `savings(h, today)`: `clean_days x cost_per_day` and `clean_days x minutes_per_day` (unset is 0).
-  `savings_text` gives "Saved 420 kr · 14 h" ("Sparat ..." in Swedish) or an empty string; money
-  has no decimals; time shows as "45 min", "14 h 20 min" or "3 d 2 h".
 - `log_slip(h, day, now, trigger, note)`: creates the slip entry. `at` only when `day` is today;
   trigger and note are trimmed and omitted when empty. Replaces any entry for that day.
+- `savings(h, today)`: `clean_days x cost_per_day` and `clean_days x minutes_per_day` (unset is 0),
+  shown by the *Money saved* and *Time saved* sensors.
 
 ## Scoring
 
@@ -131,7 +122,7 @@ slipped, due, ok, using the manual order (then name) within a status.
 
 - Earned milestones add a bonus: `habit_score` = day points + `milestone_bonus`.
 - `total_score` = sum over all habits.
-- **Level** = `score // 100 + 1`; progress = `(score % 100) / 100`; points to next = `100 - score % 100`.
+- **Level** = `score // 100 + 1`.
 - **Archived habits keep their earned points**: `total_score` is summed over whatever habits you pass
   it, so pass all of them. An archived bad habit's clean days therefore keep counting towards its
   points. An archived habit earns no new milestones and gets no entities or reminders.
@@ -149,8 +140,7 @@ slipped, due, ok, using the manual order (then name) within a status.
 - **Sticky**: earned milestones are never removed, even if the streak breaks or history is edited.
   The date is the day it was awarded, not the day the run reached the level.
 - **Bonus** (`milestone_bonus`): `round_half_up(sum over earned levels of points x level / 2)`.
-- `recent_badges` lists the latest earned badges newest first (ties: higher level first);
-  `new_awards(before, after)` returns the levels that appeared between two snapshots, which the
+- `new_awards(before, after)` returns the levels that appeared between two snapshots, which the
   integration uses to fire `tracksince_milestone`.
 - `level_bonus(points, level)` is the bonus of one badge (`round_half_up(points x level / 2)`, the
   event's `bonus`). `milestone_bonus` rounds the *sum*, so a habit's total can differ by one point
@@ -162,33 +152,6 @@ slipped, due, ok, using the manual order (then name) within a status.
   loading (a new habit with days already clean, a run that passed a level while Home Assistant was
   off) fire after startup and are saved, so they do not fire again. Phone notifications for several
   levels at once share a tag, so the phone shows the highest.
-- The app's "legacy milestones" (levels reached before badges existed) are not ported: this is a
-  fresh start with no imported data.
-
-## Statistics
-
-**Completion rate** (`completion_rate(h, today, days=30)`, 0..1) looks at the last `days` days
-ending today. Days before `start` and rest days are not counted. It is 0 when nothing is eligible.
-
-| Habit | Rate |
-|---|---|
-| Bad | clean days / eligible days |
-| weekdays | done / scheduled days |
-| interval | days "on track" / eligible days; a day is on track when a done day falls within the last `every` days, that day included |
-| per week | average over the weeks overlapping the window of `min(1, done / (times - rest days))`; weeks with no quota left are skipped; the current week counts only once its quota is met |
-
-**Run history** (`run_history`): good habits list the streak chains using the same rules as
-`current_streak`/`best_streak` (`streak_runs`), with the first and last done day and the number of
-done days. Bad habits list clean runs: a run starts on `start` or on a slip day and ends the day
-before the next slip; the current run ends today. Lengths are the same as in `best_run`;
-zero-length runs are left out.
-
-**Heatmap** (`year_cells`): 53 Monday-first weeks ending with this week (or with the week
-containing 31 Dec of a given year). Cell kinds: `done`, `partial` (numeric, level 1-3 by progress),
-`skip`, `slip`, `clean` (bad habit, after start), `none`, `future`.
-
-**Totals** (`totals`): done days (good) or clean days (bad), slips, rest days, summed amounts (a
-plain tick counts 1) and points (`habit_score`).
 
 ## Reminders
 
@@ -208,8 +171,7 @@ fire. Archived habits, habits without reminders and days before `start` get noth
 `notification_content(h, when, today, lang)` returns `(title, body)`: good "name" with "Due today"
 (or "3/8 glasses so far — keep going" when a numeric habit has progress today); bad "name: N days
 clean" with the reason when set, otherwise "Still clean? Keep going 💪". Titles carry no icon
-because habit icons are `mdi:` names. `cap_times` keeps the earliest 60 items; `next_reminder_text`
-gives "Today 18:00", "Tomorrow 07:30" or "Fri 9 Oct 18:00".
+because habit icons are `mdi:` names.
 
 `is_due_now(h, now)` says whether a reminder would still make sense right now (used when a timer
 fires or a snooze ends). `next_reminder(h, now)` is the first upcoming moment. `action_id` /
@@ -219,18 +181,9 @@ fires or a snooze ends). `next_reminder(h, now)` is the first upcoming moment. `
 Whether and how a reminder is actually sent (to which phone, with which buttons) is the Home
 Assistant layer's job: see [reminders.md](reminders.md).
 
-## Organisation
-
-- `sort_by_order`: manual `order` ascending, then name (case-insensitive); stable.
-- `move_habit(habits, id, "up" | "down")`: swaps a habit with its visible (non-archived) neighbour
-  and renumbers every `order` to 0..n-1. At an edge or for an unknown id nothing moves but the
-  orders are still normalised. Returns habits in the input order.
-- `active_habits`, `archived_habits`, `next_order` (place a new habit last).
-
 ## Texts
 
 `format.py` has the short texts used by sensors and notifications, with a `lang` of `"en"` or
 `"sv"`: `status_text` ("Done today", "Rest day", "Due today", "Next: Wed", "Overdue", "3 more this
 week", "Week complete", "Overdue by 2 days", "Next in 1 day", "Not started yet", "Clean", "Slipped
-today", "5 glasses to go"), `goal_text` ("every 3 days", "Mon, Wed, Fri", "3× per week"),
-`progress_text`, `format_duration`, `format_minutes`, `format_money` and `savings_text`.
+today", "5 glasses to go") and `progress_text` ("3/8 glasses").

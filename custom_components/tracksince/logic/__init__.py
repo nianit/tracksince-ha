@@ -8,11 +8,10 @@ Modules (all stdlib only, Python 3.13+):
 * ``streaks``    - streaks, best/clean runs
 * ``scoring``    - points, levels, attention order
 * ``milestones`` - badges and bonus points
-* ``stats``      - completion rate, run history, year heatmap, totals
-* ``badhabits``  - last slip, clean duration, savings, logging a slip
+* ``badhabits``  - savings, logging a slip
+* ``history``    - plain-data history for the ``get_history`` action
 * ``reminders``  - which days/times a reminder is due, notification texts
-* ``format``     - short status/goal texts in English and Swedish
-* ``organisation`` - ordering, archiving
+* ``format``     - short status texts in English and Swedish
 * ``mutations``  - one-tap day actions (done, rest, slip, +1, undo) used by buttons and to-do
 
 Functions never read the clock: they take an explicit ``today: date`` or ``now: datetime``.

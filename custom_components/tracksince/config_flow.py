@@ -306,7 +306,6 @@ class HabitSubentryFlow(ConfigSubentryFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
         if user_input is not None:
-            self._input[CONF_SCHEDULE_TYPE] = "interval"
             self._input["schedule"] = IntervalSchedule(every=int(user_input[CONF_EVERY]))
             return await self.async_step_good_details()
 

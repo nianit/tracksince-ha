@@ -1,12 +1,10 @@
-"""Short status and goal texts (English and Swedish) used by sensors and notifications."""
+"""Short status texts (English and Swedish) used by sensors and notifications."""
 
 from datetime import date
 from typing import Literal
 
-from ._util import round_half_up
-from .badhabits import Duration, savings
 from .dates import add_days, weekday_index
-from .models import Habit, IntervalSchedule, PerWeekSchedule, Schedule, WeekdaysSchedule
+from .models import Habit, PerWeekSchedule, WeekdaysSchedule
 from .schedule import (
     days_since,
     done_days,
@@ -24,11 +22,6 @@ Lang = Literal["en", "sv"]
 WEEKDAYS_SHORT: dict[Lang, tuple[str, ...]] = {
     "en": ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
     "sv": ("Mån", "Tis", "Ons", "Tors", "Fre", "Lör", "Sön"),
-}
-
-MONTHS_SHORT: dict[Lang, tuple[str, ...]] = {
-    "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
-    "sv": ("jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"),
 }
 
 
@@ -103,65 +96,3 @@ def progress_text(h: Habit, day: date) -> str:
     """e.g. "3/8 glasses" for a numeric habit on a day."""
     unit = f" {h.unit}" if h.unit else ""
     return f"{value_on(h, day)}/{h.target or 1}{unit}"
-
-
-def _sv_ordinal(n: int) -> str:
-    return f"{n}:{'a' if n % 10 in (1, 2) and n % 100 not in (11, 12) else 'e'}"
-
-
-def goal_text(s: Schedule, lang: Lang = "en") -> str:
-    """The goal of a schedule, e.g. "every 3 days", "Mon, Wed, Fri", "3× per week"."""
-    sv = lang == "sv"
-    if isinstance(s, IntervalSchedule):
-        if s.every == 1:
-            return "varje dag" if sv else "every day"
-        if s.every == 7:
-            return "varje vecka" if sv else "weekly"
-        return f"var {_sv_ordinal(s.every)} dag" if sv else f"every {s.every} days"
-    if isinstance(s, WeekdaysSchedule):
-        if len(s.days) == 7:
-            return "varje dag" if sv else "every day"
-        names = WEEKDAYS_SHORT[lang]
-        return ", ".join(names[i] for i in sorted(s.days))
-    return f"{s.times}× per vecka" if sv else f"{s.times}× per week"
-
-
-# ---------- Durations, money and savings ----------
-
-
-def format_duration(d: Duration) -> str:
-    """ "12 d 4 h 37 min"; leading zero units are dropped ("4 h 37 min", "37 min")."""
-    if d.days > 0:
-        return f"{d.days} d {d.hours} h {d.minutes} min"
-    if d.hours > 0:
-        return f"{d.hours} h {d.minutes} min"
-    return f"{d.minutes} min"
-
-
-def format_minutes(total: float) -> str:
-    """A total number of minutes as "45 min", "14 h 20 min" or "3 d 2 h"."""
-    t = max(0, round_half_up(total))
-    days, hours, minutes = t // 1440, (t % 1440) // 60, t % 60
-    if days > 0:
-        return f"{days} d {hours} h"
-    if hours > 0:
-        return f"{hours} h {minutes} min" if minutes else f"{hours} h"
-    return f"{minutes} min"
-
-
-def format_money(amount: float, currency: str) -> str:
-    """Whole amount with the currency, e.g. "420 kr"."""
-    return f"{round_half_up(amount)} {currency}".strip()
-
-
-def savings_text(h: Habit, currency: str, today: date, lang: Lang = "en") -> str:
-    """ "Saved 420 kr · 14 h" ("Sparat ..." in Swedish), or '' when no cost or time is set."""
-    s = savings(h, today)
-    parts: list[str] = []
-    if h.cost_per_day:
-        parts.append(format_money(s.money, currency))
-    if h.minutes_per_day:
-        parts.append(format_minutes(s.minutes))
-    if not parts:
-        return ""
-    return f"{'Sparat' if lang == 'sv' else 'Saved'} {' · '.join(parts)}"

@@ -1,4 +1,4 @@
-"""Port of habit-tracker src/__tests__/milestones.test.ts."""
+"""Milestones, bonus points and celebration texts."""
 
 from dataclasses import replace
 from datetime import date
@@ -14,7 +14,6 @@ from custom_components.tracksince.logic.milestones import (
     milestone_label,
     new_awards,
     next_milestone,
-    recent_badges,
 )
 from custom_components.tracksince.logic.models import Entry, Habit
 from custom_components.tracksince.logic.scoring import habit_score, total_score
@@ -110,19 +109,9 @@ def test_habits_without_milestones_keep_their_score() -> None:
     assert habit_score(clean(10), TODAY) == 390  # 39 clean days x 10
 
 
-def test_bonus_rounds_halves_up_like_javascript() -> None:
-    # Extra: 5 points x level 1 / 2 = 2.5 -> 3 (Python's round() would give 2).
+def test_bonus_rounds_halves_up() -> None:
+    # 5 points x level 1 / 2 = 2.5 -> 3 (Python's round() would give 2).
     assert milestone_bonus(make(points=5, milestones={1: ago(1)})) == 3
-
-
-# ---------- recentBadges ----------
-
-
-def test_recent_badges_lists_newest_first_and_respects_the_limit() -> None:
-    a = make(id="a", milestones={1: date(2026, 10, 1), 3: date(2026, 10, 3)})
-    b = make(id="b", milestones={1: date(2026, 10, 5), 7: date(2026, 10, 5)})
-    result = recent_badges([a, b], 3)
-    assert [(x.habit.id, x.level) for x in result] == [("b", 7), ("b", 1), ("a", 3)]
 
 
 # ---------- levels and extras ----------
@@ -133,7 +122,6 @@ def test_exports_the_nine_levels() -> None:
 
 
 def test_new_awards_lists_levels_added_between_two_snapshots() -> None:
-    # Extra (newAwards was untested in Jest).
     before = [streak(2)]
     after = [award_milestones(before[0], TODAY)]
     assert new_awards(before, after) == [Award("h1", 1)]
@@ -142,7 +130,6 @@ def test_new_awards_lists_levels_added_between_two_snapshots() -> None:
 
 
 def test_milestone_labels_in_both_languages() -> None:
-    # Extra.
     assert milestone_label(7) == "1 week"
     assert milestone_label(7, "sv") == "1 vecka"
     assert milestone_label(400) == "400 days"

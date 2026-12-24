@@ -18,13 +18,13 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
 from .const import SUBENTRY_HABIT
-from .entity import TrackSinceHabitEntity, TrackSincePersonEntity
+from .entity import TrackSinceHabitEntity, TrackSincePersonEntity, language_of
 from .logic.badhabits import savings
-from .logic.format import Lang, status_text
+from .logic.format import status_text
 from .logic.milestones import current_run, next_milestone
 from .logic.models import Habit
 from .logic.schedule import days_since, is_numeric, is_skip, status, value_on
-from .logic.scoring import habit_score, level_info, total_score
+from .logic.scoring import habit_score, level, total_score
 from .logic.streaks import best_run, best_streak
 from .runtime import TrackSinceConfigEntry, TrackSinceRuntime
 
@@ -160,9 +160,7 @@ PERSON_SENSORS = (
         key="level",
         translation_key="level",
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda runtime: (
-            level_info(total_score(runtime.habits.values(), runtime.today())).level
-        ),
+        value_fn=lambda runtime: level(total_score(runtime.habits.values(), runtime.today())),
     ),
 )
 
@@ -240,7 +238,7 @@ class TrackSinceHabitSensor(TrackSinceHabitEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, str] | None:
         if self.entity_description.key != "status":
             return None
-        lang: Lang = self.lang
+        lang = language_of(self.hass)
         return {"description": status_text(self.habit, self.today, lang)}
 
 

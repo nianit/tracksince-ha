@@ -3,14 +3,12 @@
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from datetime import date
-from typing import Literal
 
 from ._util import round_half_up
+from .format import Lang
 from .models import Habit
 from .schedule import days_since
 from .streaks import current_streak
-
-Lang = Literal["en", "sv"]
 
 MILESTONE_LEVELS: tuple[int, ...] = (1, 3, 7, 14, 30, 60, 90, 180, 365)
 
@@ -120,20 +118,6 @@ def milestone_message(h: Habit, level: int, lang: Lang = "en") -> str:
 def milestone_bonus(h: Habit) -> int:
     """Bonus points: points x level / 2 for each earned milestone."""
     return round_half_up(sum(h.points * level / 2 for level in h.milestones))
-
-
-@dataclass(frozen=True, slots=True)
-class Badge:
-    habit: Habit
-    level: int
-    day: date
-
-
-def recent_badges(habits: Iterable[Habit], limit: int = 5) -> list[Badge]:
-    """The most recently earned badges across habits, newest first (ties: higher level first)."""
-    all_badges = [Badge(h, level, day) for h in habits for level, day in h.milestones.items()]
-    all_badges.sort(key=lambda b: (b.day, b.level), reverse=True)
-    return all_badges[:limit]
 
 
 @dataclass(frozen=True, slots=True)

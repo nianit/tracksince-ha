@@ -112,54 +112,6 @@ def _chain_runs(h: Habit) -> list[Run]:
     return result
 
 
-def _per_week_runs(h: Habit, today: date) -> list[Run]:
-    """Runs of consecutive successful weeks; the current week never breaks a run."""
-    earliest = _first_entry_day(h)
-    if earliest is None:
-        return []
-    this_week = week_start(today)
-    result: list[Run] = []
-    active = False
-    run_start: date | None = None
-    run_end: date | None = None
-    run_length = 0
-
-    def close() -> None:
-        nonlocal active, run_start, run_end, run_length
-        if active and run_length > 0 and run_start is not None and run_end is not None:
-            result.append(Run(run_start, run_end, run_length))
-        active = False
-        run_start = None
-        run_end = None
-        run_length = 0
-
-    w = week_start(earliest)
-    while w <= this_week:
-        done = week_progress(h, w).done if w == this_week else _successful_week(h, w)
-        if done is None:
-            close()
-        else:
-            active = True
-            for i in range(7):
-                key = add_days(w, i)
-                if not is_done(h, key):
-                    continue
-                if run_start is None:
-                    run_start = key
-                run_end = key
-            run_length += done
-        w = add_days(w, 7)
-    close()
-    return result
-
-
-def streak_runs(h: Habit, today: date) -> list[Run]:
-    """Good-habit streak chains with their first and last done day, oldest first."""
-    if isinstance(h.schedule, PerWeekSchedule):
-        return _per_week_runs(h, today)
-    return _chain_runs(h)
-
-
 def current_streak(h: Habit, today: date) -> int:
     if isinstance(h.schedule, PerWeekSchedule):
         return _per_week_current(h, today)

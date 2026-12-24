@@ -5,20 +5,22 @@ add a bonus. Archived habits keep their earned points.
 """
 
 from collections.abc import Iterable
-from dataclasses import dataclass
 from datetime import date
 
 from ._util import round_half_up
-from .dates import add_days
 from .milestones import milestone_bonus
 from .models import Habit
-from .organisation import order_key
-from .schedule import Status, done_days, is_logged, is_numeric, is_skip, ratio_on, status
+from .schedule import Status, done_days, is_numeric, is_skip, ratio_on, status
 from .streaks import clean_days
 
 _ATTENTION: dict[Status, int] = {"overdue": 0, "slipped": 1, "due": 2, "ok": 3}
 
 POINTS_PER_LEVEL = 100
+
+
+def order_key(h: Habit) -> tuple[int, str]:
+    """Sort key: manual ``order`` ascending, then name (case-insensitive)."""
+    return (h.order, h.name.casefold())
 
 
 def sort_by_attention(habits: Iterable[Habit], today: date) -> list[Habit]:
@@ -49,40 +51,5 @@ def total_score(habits: Iterable[Habit], today: date) -> int:
     return sum(habit_score(h, today) for h in habits)
 
 
-@dataclass(frozen=True, slots=True)
-class LevelInfo:
-    level: int
-    progress: float
-    to_next: int
-
-
-def level_info(score: int) -> LevelInfo:
-    return LevelInfo(
-        level=score // POINTS_PER_LEVEL + 1,
-        progress=(score % POINTS_PER_LEVEL) / POINTS_PER_LEVEL,
-        to_next=POINTS_PER_LEVEL - (score % POINTS_PER_LEVEL),
-    )
-
-
-@dataclass(frozen=True, slots=True)
-class DaySummary:
-    day: date
-    done: int
-    slips: int
-
-
-def last_seven_days(habits: Iterable[Habit], today: date) -> list[DaySummary]:
-    """Good habits done and bad habits slipped per day for the last 7 days (oldest first)."""
-    habits = list(habits)
-    out: list[DaySummary] = []
-    for idx in range(7):
-        day = add_days(today, idx - 6)
-        hits = [h for h in habits if is_logged(h, day)]
-        out.append(
-            DaySummary(
-                day=day,
-                done=sum(1 for h in hits if h.kind == "good"),
-                slips=sum(1 for h in hits if h.kind == "bad"),
-            )
-        )
-    return out
+def level(score: int) -> int:
+    return score // POINTS_PER_LEVEL + 1

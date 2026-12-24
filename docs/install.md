@@ -32,18 +32,9 @@ newer. (HACS will be possible when the repository is public.)
    folder if it is missing.
 3. Restart Home Assistant.
 
-## First setup
-
-1. Settings → Devices & services → **Add integration** → search **TrackSince**.
-2. Enter the person's name. Optionally pick, under *Phones to
-   notify*, the Companion app device(s) that should get reminders. Repeat the step for each person.
-3. On the TrackSince entry choose **Add habit** (good or bad). Each habit becomes a device with
-   sensors and buttons; the person gets a score, a level, a **Today** to-do list and a **History**
-   calendar. See [entities.md](entities.md).
-4. Change phones or switch reminders and milestone notifications off later under the entry's
-   **Configure**. A habit is changed from its menu → **Edit habit**.
-5. Optional: paste [dashboard.yaml](dashboard.yaml) as a dashboard and add some automations from
-   [automations.md](automations.md).
+After the restart, follow [First setup in the README](../README.md#first-setup). Optionally paste
+[dashboard.yaml](dashboard.yaml) as a dashboard and add automations from
+[automations.md](automations.md).
 
 ## Updating and removing
 

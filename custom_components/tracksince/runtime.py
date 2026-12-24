@@ -7,7 +7,7 @@ The runtime joins the two data sources into logic ``Habit`` objects:
 
 All mutations go through :meth:`TrackSinceRuntime.async_update_habit`, which applies a pure
 function from ``logic`` to a habit, awards new milestones, stores the result with a short delay
-and tells the registered listeners (entities in later phases) to refresh.
+and tells the registered listeners (the entities and the notifier) to refresh.
 
 Changes to the subentries (a habit added, edited or removed) or to the options reload the whole
 config entry, so a runtime always sees a fixed set of habits.
@@ -60,8 +60,6 @@ class TrackSinceRuntime:
         self._listeners: list[Callable[[], None]] = []
         self._unsub_midnight: Callable[[], None] | None = None
         self._dirty = False
-        # Milestones awarded since the runtime started (newest last).
-        self.recent_awards: list[Award] = []
         # Awards found while loading: their events are fired in ``async_start``, once the
         # listeners (the notifier) are ready. They are persisted, so they never fire again.
         self._started = False
@@ -242,10 +240,9 @@ class TrackSinceRuntime:
 
     @callback
     def _async_handle_awards(self, awards: list[Award]) -> None:
-        """New milestones: remember them and fire ``tracksince_milestone`` for each."""
+        """Fire ``tracksince_milestone`` for each new milestone, or hold them until started."""
         if not awards:
             return
-        self.recent_awards.extend(awards)
         _LOGGER.debug("New milestones for %s: %s", self.name, awards)
         if self._started:
             self._async_fire_milestones(awards)

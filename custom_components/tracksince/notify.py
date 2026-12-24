@@ -18,7 +18,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any
 
-from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, Event, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.event import async_call_later, async_track_point_in_time
 from homeassistant.util import slugify
@@ -33,11 +33,12 @@ from .const import (
     EVENT_LOGGED,
     EVENT_MILESTONE,
 )
+from .entity import language_of
+from .logic.format import Lang
 from .logic.milestones import milestone_message
 from .logic.models import Habit
 from .logic.mutations import add_one, mark_done, mark_rest, mark_slip
 from .logic.reminders import (
-    Lang,
     action_id,
     is_due_now,
     next_reminder,
@@ -85,11 +86,6 @@ BUTTON_TITLES: dict[Lang, dict[str, str]] = {
         BTN_SLIP: "Återfall",
     },
 }
-
-
-def language_of(hass: HomeAssistant) -> Lang:
-    """Swedish for any ``sv`` language setting, English otherwise."""
-    return "sv" if (hass.config.language or "").lower().startswith("sv") else "en"
 
 
 def button_ids(habit: Habit) -> list[str]:

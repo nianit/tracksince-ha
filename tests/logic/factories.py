@@ -1,11 +1,11 @@
-"""Shared helpers for the logic tests (the Jest suites' ``make``/``ago`` equivalents)."""
+"""Shared helpers for the logic tests."""
 
 from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 
 from custom_components.tracksince.logic.models import Entry, Habit, IntervalSchedule, Schedule
 
-# 2026-10-07 is a Wednesday; its week runs Mon 2026-10-05 .. Sun 2026-10-11 (the Jest fake time).
+# 2026-10-07 is a Wednesday; its week runs Mon 2026-10-05 .. Sun 2026-10-11.
 TODAY = date(2026, 10, 7)
 NOW = datetime(2026, 10, 7, 12, 0)
 

@@ -16,7 +16,7 @@ from __future__ import annotations
 from datetime import date
 from typing import TYPE_CHECKING
 
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity import Entity
 
@@ -26,6 +26,11 @@ from .logic.format import Lang
 if TYPE_CHECKING:
     from .logic.models import Habit
     from .runtime import TrackSinceRuntime
+
+
+def language_of(hass: HomeAssistant) -> Lang:
+    """Language for texts produced by the logic: Swedish or (default) English."""
+    return "sv" if hass.config.language.lower().startswith("sv") else "en"
 
 
 class TrackSinceEntity(Entity):
@@ -52,11 +57,6 @@ class TrackSinceEntity(Entity):
     @property
     def today(self) -> date:
         return self.runtime.today()
-
-    @property
-    def lang(self) -> Lang:
-        """Language for texts produced by the logic: Swedish or (default) English."""
-        return "sv" if self.hass.config.language.lower().startswith("sv") else "en"
 
 
 class TrackSinceHabitEntity(TrackSinceEntity):

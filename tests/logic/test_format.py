@@ -1,31 +1,9 @@
-"""Swedish and extra English texts (new for the Python port; Jest only covered English)."""
+"""Swedish and English status texts."""
 
 from factories import TODAY, ago, make_habit
 
-from custom_components.tracksince.logic.format import goal_text, status_text
-from custom_components.tracksince.logic.models import (
-    Entry,
-    IntervalSchedule,
-    PerWeekSchedule,
-    WeekdaysSchedule,
-)
-
-
-def test_goal_text_swedish() -> None:
-    assert goal_text(IntervalSchedule(1), "sv") == "varje dag"
-    assert goal_text(IntervalSchedule(7), "sv") == "varje vecka"
-    assert goal_text(IntervalSchedule(2), "sv") == "var 2:a dag"
-    assert goal_text(IntervalSchedule(3), "sv") == "var 3:e dag"
-    assert goal_text(IntervalSchedule(12), "sv") == "var 12:e dag"
-    assert goal_text(IntervalSchedule(21), "sv") == "var 21:a dag"
-    assert goal_text(WeekdaysSchedule((4, 0, 2)), "sv") == "Mån, Ons, Fre"
-    assert goal_text(PerWeekSchedule(3), "sv") == "3× per vecka"
-
-
-def test_goal_text_english_intervals() -> None:
-    assert goal_text(IntervalSchedule(1)) == "every day"
-    assert goal_text(IntervalSchedule(7)) == "weekly"
-    assert goal_text(IntervalSchedule(3)) == "every 3 days"
+from custom_components.tracksince.logic.format import status_text
+from custom_components.tracksince.logic.models import Entry, PerWeekSchedule, WeekdaysSchedule
 
 
 def test_status_text_swedish() -> None:

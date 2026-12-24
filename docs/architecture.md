@@ -68,8 +68,7 @@ ConfigEntry[TrackSinceRuntime]`).
 * `async_add_listener(cb) -> unsubscribe`: entities subscribe to refresh (see Entities).
 * Midnight: `async_track_time_change(hour=0, minute=0, second=5)` awards milestones that clean runs
   reached and notifies the listeners, so statuses change with the new day.
-* Milestones: new awards are collected in `recent_awards` and `_async_handle_awards` fires
-  `tracksince_milestone` for each. Awards found in `async_load` are held until `async_start` so the
+* Milestones: `_async_handle_awards` fires `tracksince_milestone` for each new award. Awards found in `async_load` are held until `async_start` so the
   notifier (started first, see `__init__.py`) sees them; they are persisted, so a reload does not
   repeat them. The notifier turns the event into a plain celebration notification (tag
   `tracksince_milestone_<habit>`), if `notifications_enabled` and `celebrate_milestones` are on.
@@ -98,7 +97,7 @@ list is in [entities.md](entities.md).
   midnight refresh rewrites their state. Habit devices are not linked to the person device with
   `via_device` (deprecated in 2026.12, needs a registry id).
 * **State is computed, not stored:** sensors call the logic (`days_since`, `status`,
-  `current_run`, `best_streak`, `best_run`, `habit_score`, `total_score`, `level_info`) with the
+  `current_run`, `best_streak`, `best_run`, `habit_score`, `total_score`, `level`, `savings`) with the
   runtime's `today()` on every write. The status sensor adds `rest` (a good habit with a rest day
   today) to the logic statuses.
 * **Writing:** buttons and the to-do list call `runtime.async_update_habit` with the one-tap

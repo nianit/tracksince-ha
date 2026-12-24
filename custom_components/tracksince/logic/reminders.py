@@ -3,12 +3,10 @@
 The Home Assistant layer decides *when* to send; this module only says which days are due.
 """
 
-from collections.abc import Callable, Iterable
-from datetime import date, datetime, time
-from typing import Literal, cast
+from datetime import date, datetime
 
 from .dates import add_days, days_between, week_start
-from .format import MONTHS_SHORT, WEEKDAYS_SHORT, progress_text
+from .format import Lang, progress_text
 from .models import Habit, PerWeekSchedule, WeekdaysSchedule
 from .schedule import (
     done_days,
@@ -21,17 +19,8 @@ from .schedule import (
     week_progress,
 )
 
-Lang = Literal["en", "sv"]
-
 # How many days ahead reminder times are computed.
 REMINDER_HORIZON_DAYS = 14
-# Default cap for :func:`cap_times` (iOS keeps at most 64 pending local notifications).
-MAX_SCHEDULED = 60
-
-
-def time_text(t: time) -> str:
-    """ "08:05" """
-    return f"{t.hour:02d}:{t.minute:02d}"
 
 
 def _good_due_on(h: Habit, day: date, today: date) -> bool:
@@ -161,31 +150,3 @@ def notification_content(
         suffix = "hittills — fortsätt!" if lang == "sv" else "so far — keep going"
         return h.name, f"{progress_text(h, day)} {suffix}"
     return h.name, "Ska göras idag" if lang == "sv" else "Due today"
-
-
-def cap_times[T](
-    items: Iterable[T],
-    max_items: int = MAX_SCHEDULED,
-    *,
-    key: Callable[[T], datetime] | None = None,
-) -> list[T]:
-    """Keep the earliest ``max_items`` items (sorted by ``key``; the item itself by default)."""
-    getter = key or cast("Callable[[T], datetime]", lambda item: item)
-    return sorted(items, key=getter)[:max_items]
-
-
-def next_reminder_text(h: Habit, now: datetime, lang: Lang = "en") -> str | None:
-    """ "Today 18:00", "Tomorrow 07:30", "Fri 9 Oct 18:00", or None when nothing is coming up."""
-    times = reminder_times(h, now)
-    if not times:
-        return None
-    nxt = times[0]
-    diff = days_between(now.date(), nxt.date())
-    if diff == 0:
-        when = "Idag" if lang == "sv" else "Today"
-    elif diff == 1:
-        when = "Imorgon" if lang == "sv" else "Tomorrow"
-    else:
-        weekday = WEEKDAYS_SHORT[lang][nxt.weekday()]
-        when = f"{weekday} {nxt.day} {MONTHS_SHORT[lang][nxt.month - 1]}"
-    return f"{when} {time_text(nxt.time())}"

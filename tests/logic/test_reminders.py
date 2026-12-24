@@ -1,8 +1,4 @@
-"""Port of habit-tracker src/__tests__/reminders.test.ts.
-
-Reminders are a plain ``list[time]`` here (no per-reminder ids or enabled flag), so the Jest case
-for a disabled reminder becomes "no reminders".
-"""
+"""Reminder times, notification texts and button ids."""
 
 from collections.abc import Iterable
 from dataclasses import replace
@@ -19,9 +15,6 @@ from custom_components.tracksince.logic.models import (
     WeekdaysSchedule,
 )
 from custom_components.tracksince.logic.reminders import (
-    MAX_SCHEDULED,
-    cap_times,
-    next_reminder_text,
     notification_content,
     reminder_times,
 )
@@ -145,7 +138,7 @@ def test_bad_habits_daily_but_not_today_after_a_slip() -> None:
 
 
 def test_times_are_built_in_the_time_zone_of_now() -> None:
-    # Extra: aware ``now`` gives aware reminder datetimes in the same zone.
+    # Aware ``now`` gives aware reminder datetimes in the same zone.
     tz = timezone(timedelta(hours=2))
     now = datetime(2026, 10, 7, 12, 0, tzinfo=tz)
     t = reminder_times(make(interval(1), [3]), now, 2)
@@ -180,44 +173,7 @@ def test_notification_content_bad_habit_days_clean_at_that_date_with_reason() ->
     assert title_sv == "Smoking: 12 dagar utan återfall"
 
 
-# ---------- nextReminderText ----------
-
-
-def test_next_reminder_text_formats_today_tomorrow_none() -> None:
-    assert next_reminder_text(make(interval(1), [3]), NOW) == "Today 18:00"
-    assert next_reminder_text(make(interval(1), [0]), NOW) == "Tomorrow 18:00"
-    assert next_reminder_text(make(interval(1), [], [], reminders=[]), NOW) is None
-
-
-def test_next_reminder_text_later_dates_and_swedish() -> None:
-    # Extra: Mon, Wed, Fri habit done today -> next is Fri 9 Oct.
-    h = make(WeekdaysSchedule((0, 2, 4)), [0])
-    assert next_reminder_text(h, NOW) == "Fri 9 Oct 18:00"
-    assert next_reminder_text(h, NOW, "sv") == "Fre 9 okt 18:00"
-    assert next_reminder_text(make(interval(1), [3]), NOW, "sv") == "Idag 18:00"
-
-
-# ---------- capTimes ----------
-
-
-def test_cap_times_keeps_the_earliest_items() -> None:
-    base = datetime(2026, 10, 8)
-    items = [base + timedelta(minutes=70 - i) for i in range(70)]
-    out = cap_times(items)
-    assert len(out) == MAX_SCHEDULED
-    assert out[0] < out[59]
-    assert out[59] == datetime(2026, 10, 8, 1, 0)
-
-
-def test_cap_times_accepts_a_key_for_arbitrary_items() -> None:
-    # Extra.
-    base = datetime(2026, 10, 8)
-    items = [{"date": base + timedelta(minutes=5 - i)} for i in range(5)]
-    out = cap_times(items, 2, key=lambda item: item["date"])
-    assert [item["date"].minute for item in out] == [1, 2]
-
-
-# ---------- Phase 5: due now, next reminder, action ids ----------
+# ---------- due now, next reminder, action ids ----------
 
 
 def test_is_due_now_good_habit() -> None:

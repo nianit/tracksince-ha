@@ -1,6 +1,6 @@
 # Reminders
 
-Phase 5. Implemented in `custom_components/tracksince/notify.py` (`TrackSinceNotifier`, one per
+Implemented in `custom_components/tracksince/notify.py` (`TrackSinceNotifier`, one per
 person/config entry), with the pure rules in `logic/reminders.py`.
 
 ## Choosing the phones

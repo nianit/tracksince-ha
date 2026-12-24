@@ -5,8 +5,7 @@ numeric goals (for example 8 glasses of water), streaks, points and levels, mile
 phone reminders with action buttons, and a history calendar. One config entry per person, one
 config subentry per habit. English and Swedish.
 
-**Status: version 0.2.0**, feature-complete and ready for a first test on a real Home Assistant.
-Not yet run on a live instance; it is tested with automated tests and in CI against Home Assistant
+**Status: version 0.2.0.** Not yet run on a live instance; it is tested with automated tests and in CI against Home Assistant
 2026.12. It is installed by hand for now (see below); HACS comes when the repository is public.
 
 ## What you get
@@ -64,7 +63,7 @@ history.
 
 | Document | Contents |
 |---|---|
-| [docs/install.md](docs/install.md) | Install, first setup, updating, troubleshooting |
+| [docs/install.md](docs/install.md) | Install, updating, troubleshooting |
 | [docs/entities.md](docs/entities.md) | Every entity, with example ids |
 | [docs/actions.md](docs/actions.md) | Actions, the two events, fields and errors |
 | [docs/reminders.md](docs/reminders.md) | Phone reminders: how they work, Android and iOS notes |
@@ -88,7 +87,7 @@ See [docs/development.md](docs/development.md).
 ## Repository layout
 
 ```
-custom_components/tracksince/   the integration (config flow, store, runtime, sensor/button/todo/calendar)
+custom_components/tracksince/   the integration (config flow, store, runtime, sensor/button/todo/calendar, actions, reminders)
   logic/                        pure Python, never imports homeassistant (models, schedule, streaks, ...)
 tests/logic/                    local pytest tests for the pure logic
 tests/ha/                       pytest-homeassistant tests (CI only)

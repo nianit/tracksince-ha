@@ -72,11 +72,6 @@ def is_slip(h: Habit, day: date) -> bool:
     return day in h.entries
 
 
-def is_logged(h: Habit, day: date) -> bool:
-    """Done for a good habit, slipped for a bad one."""
-    return is_done(h, day) if h.kind == "good" else is_slip(h, day)
-
-
 def done_days(h: Habit) -> list[date]:
     return sorted(d for d in h.entries if is_done(h, d))
 
@@ -151,13 +146,6 @@ def toggle_skip(h: Habit, day: date) -> Habit:
     else:
         entries[day] = Entry(skip=True)
     return _with_entries(h, entries)
-
-
-def cycle_day(h: Habit, day: date, now: datetime) -> Habit:
-    """Calendar cycle for good habits: not done -> done -> rest -> not done."""
-    if h.kind == "good" and (is_done(h, day) or is_skip(h, day)):
-        return toggle_skip(h, day)
-    return toggle_day(h, day, now)
 
 
 def can_log(h: Habit, day: date, today: date) -> bool:

@@ -1,4 +1,4 @@
-"""Dict round-trips for storage (new for the Python port; Jest covered this in migrate/storage)."""
+"""Dict round-trips for storage."""
 
 import json
 from datetime import date, datetime, time, timedelta, timezone
@@ -118,7 +118,6 @@ def test_habit_from_dicts_attaches_history() -> None:
 
 
 def test_habit_without_a_target_drops_the_unit() -> None:
-    # Replaces the Jest "applyValues drops numeric fields when there is no target".
     definition = {
         "kind": "good",
         "name": "Stretch",

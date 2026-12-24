@@ -19,7 +19,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import ACTION_DONE, ACTION_UNDO, DOMAIN
-from .entity import TrackSincePersonEntity
+from .entity import TrackSincePersonEntity, language_of
 from .logic.format import progress_text, status_text
 from .logic.models import Habit
 from .logic.mutations import mark_done, undo_day
@@ -75,7 +75,7 @@ class TrackSinceTodayList(TrackSincePersonEntity, TodoListEntity):
             uid=habit.id,
             summary=summary,
             status=TodoItemStatus.COMPLETED if handled else TodoItemStatus.NEEDS_ACTION,
-            description=status_text(habit, today, self.lang),
+            description=status_text(habit, today, language_of(self.hass)),
         )
 
     async def async_update_todo_item(self, item: TodoItem) -> None:

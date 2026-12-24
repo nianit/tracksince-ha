@@ -1,6 +1,6 @@
 """One-tap actions on a single day, composed from the primitive mutations.
 
-Buttons, the to-do list and (later) the actions all log through these functions, so "done today"
+Buttons, the to-do list and the actions all log through these functions, so "done today"
 means the same everywhere. Every function returns the *same object* when nothing changes.
 """
 

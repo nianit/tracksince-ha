@@ -6,9 +6,9 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant.common import async_fire_time_changed
+from pytest_homeassistant.common import async_capture_events, async_fire_time_changed
 
-from custom_components.tracksince.const import DOMAIN
+from custom_components.tracksince.const import DOMAIN, EVENT_MILESTONE
 from custom_components.tracksince.logic.models import Habit
 from custom_components.tracksince.logic.schedule import toggle_day
 
@@ -105,12 +105,13 @@ async def test_clean_run_milestones_are_awarded_and_stored(
     hass: HomeAssistant, make_entry, setup_entry, hass_storage
 ) -> None:
     today = dt_util.now().date()
+    events = async_capture_events(hass, EVENT_MILESTONE)
     entry = await setup_entry(make_entry([_bad(today, 8)]))
     runtime = entry.runtime_data
 
     # 8 days clean: the 1, 3 and 7 day levels are earned, dated today.
     assert runtime.habits["bad_id"].milestones == {1: today, 3: today, 7: today}
-    assert [(award.habit_id, award.level) for award in runtime.recent_awards] == [
+    assert [(event.data["habit_id"], event.data["level"]) for event in events] == [
         ("bad_id", 1),
         ("bad_id", 3),
         ("bad_id", 7),
