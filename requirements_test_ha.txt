@@ -1,2 +1,4 @@
 pytest-homeassistant==2026.12.2
 pytest-freezer
+# pytest-homeassistant 2026.12.2 patches habluetooth.util.recover_adapter, gone in 10.x.
+habluetooth==9.0.0
