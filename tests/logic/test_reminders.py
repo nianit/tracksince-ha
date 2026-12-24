@@ -177,7 +177,7 @@ def test_notification_content_bad_habit_days_clean_at_that_date_with_reason() ->
     _, body = notification_content(replace(h, reason=None), NOW, TODAY)
     assert "Still clean?" in body
     title_sv, _ = notification_content(replace(h, reason=None), NOW, TODAY, "sv")
-    assert title_sv == "Smoking: 12 dagar ren"
+    assert title_sv == "Smoking: 12 dagar utan återfall"
 
 
 # ---------- nextReminderText ----------
@@ -227,6 +227,14 @@ def test_is_due_now_good_habit() -> None:
     assert not is_due_now(make_habit(every=1, log=[0]), NOW)  # done today
     assert not is_due_now(make_habit(every=1, log=[1], archived=True), NOW)
     assert not is_due_now(make_habit(every=1, skip=[0]), NOW)  # rest day today
+
+
+def test_is_due_now_after_logging_today_depends_on_the_amount_not_the_quota() -> None:
+    from custom_components.tracksince.logic.reminders import is_due_now
+
+    assert not is_due_now(make_habit(schedule=PerWeekSchedule(3), log=[0]), NOW)
+    assert not is_due_now(make_habit(every=3, log=[0]), NOW)
+    assert is_due_now(make_habit(target=8, entries={TODAY: Entry(value=3)}), NOW)
 
 
 def test_is_due_now_bad_habit_until_slipped() -> None:

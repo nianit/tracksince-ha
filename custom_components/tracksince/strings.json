@@ -6,12 +6,10 @@
         "description": "Create a TrackSince profile for one person in the household. Add the person's habits afterwards from the integration page.",
         "data": {
           "name": "Name",
-          "person": "Person entity",
           "notify_devices": "Phones to notify"
         },
         "data_description": {
           "name": "Shown as the name of the profile, for example the person's first name.",
-          "person": "Optional. Link the profile to a Home Assistant person.",
           "notify_devices": "Optional. Mobile app devices that receive this person's reminders."
         }
       }
@@ -28,13 +26,11 @@
       "init": {
         "title": "Person settings",
         "data": {
-          "person": "Person entity",
           "notify_devices": "Phones to notify",
           "notifications_enabled": "Send reminders",
           "celebrate_milestones": "Celebrate milestones on my phone"
         },
         "data_description": {
-          "person": "Optional. Link the profile to a Home Assistant person.",
           "notify_devices": "Mobile app devices that receive this person's reminders.",
           "notifications_enabled": "Turn off to keep the habits but stop all reminder notifications for this person.",
           "celebrate_milestones": "Send a notification to the chosen phones when a habit earns a new milestone badge. Needs reminders to be on."
@@ -57,12 +53,10 @@
             "kind": "Type",
             "name": "Name",
             "icon": "Icon",
-            "points": "Points per day",
-            "category": "Category"
+            "points": "Points per day"
           },
           "data_description": {
-            "points": "Points earned for each day the habit is done (good) or each clean day (bad).",
-            "category": "Optional. Used to group habits."
+            "points": "Points earned for each day the habit is done (good) or each clean day (bad)."
           }
         },
         "reconfigure": {
@@ -72,13 +66,11 @@
             "name": "Name",
             "icon": "Icon",
             "points": "Points per day",
-            "category": "Category",
             "archived": "Archived"
           },
           "data_description": {
             "points": "Points earned for each day the habit is done (good) or each clean day (bad).",
-            "category": "Optional. Used to group habits.",
-            "archived": "Archived habits keep their points but are hidden from daily lists."
+            "archived": "Archived habits keep their points but are hidden from daily lists. The clean days of an archived bad habit keep adding points."
           }
         },
         "schedule": {
@@ -173,6 +165,12 @@
       },
       "best_run": {
         "name": "Best clean run"
+      },
+      "money_saved": {
+        "name": "Money saved"
+      },
+      "time_saved": {
+        "name": "Time saved"
       },
       "today_progress": {
         "name": "Today's progress"

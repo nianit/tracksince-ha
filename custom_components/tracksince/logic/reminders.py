@@ -149,8 +149,8 @@ def notification_content(
         last = max([h.start, *slip_days(h)])
         days = max(0, days_between(last, when.date()))
         if lang == "sv":
-            title = f"{h.name}: {_days_word(days, lang)} ren"
-            fallback = "Fortfarande ren? Håll i! 💪"
+            title = f"{h.name}: {_days_word(days, lang)} utan återfall"
+            fallback = "Inget återfall? Håll i! 💪"
         else:
             title = f"{h.name}: {_days_word(days, lang)} clean"
             fallback = "Still clean? Keep going 💪"

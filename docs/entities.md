@@ -10,7 +10,8 @@ Unique ids are `<subentry_id>_<key>` for habits and `<entry_id>_<key>` for the p
 
 Archived habits have **no** entities (their device is removed when the entry reloads; archive again
 or un-archive in *Edit habit* to remove or bring them back). Their points still count in the
-person's score and their history stays in the calendar.
+person's score and their history stays in the calendar. An archived habit earns no new
+badges, but an archived bad habit's clean days keep counting towards its points.
 
 ## Habit sensors
 
@@ -22,6 +23,8 @@ person's score and their history stays in the calendar.
 | `best_streak` | `sensor.stretch_best_streak` | Longest streak so far. | good habits |
 | `clean_run` | `sensor.sugar_clean_run` | Current clean run in days (since the last slip). Unit `d`. | bad habits |
 | `best_run` | `sensor.sugar_best_run` | Longest clean run so far, including the current one. Unit `d`. | bad habits |
+| `money_saved` | `sensor.sugar_money_saved` | Clean days × cost per day, in Home Assistant's currency. | bad habits with a cost per day |
+| `time_saved` | `sensor.sugar_time_saved` | Clean days × minutes per day, shown in hours. | bad habits with minutes per day |
 | `today_progress` | `sensor.water_today_progress` | Amount logged today, in the habit's unit (for example `glasses`). | good habits with a daily target |
 | `points` | `sensor.stretch_points` | The habit's score: points per done (good) or clean (bad) day plus milestone bonuses. | every habit |
 | `next_milestone` | `sensor.stretch_next_milestone` | Days until the next milestone level (1, 3, 7, 14, 30, 60, 90, 180, 365); unknown once the 1 year badge is earned. Unit `d`. | every habit |

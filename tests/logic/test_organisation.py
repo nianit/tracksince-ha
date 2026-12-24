@@ -12,7 +12,6 @@ from custom_components.tracksince.logic.models import Entry, Habit
 from custom_components.tracksince.logic.organisation import (
     active_habits,
     archived_habits,
-    categories_of,
     move_habit,
     next_order,
     sort_by_order,
@@ -51,17 +50,6 @@ def test_by_order_sorts_by_order_then_name() -> None:
         make(id="3", name="Ant", order=1),
     ]
     assert ids(sort_by_order(hs)) == ["1", "3", "2"]
-
-
-def test_categories_of_distinct_trimmed_case_insensitive_sorted() -> None:
-    hs = [
-        make(id="1", category="Health"),
-        make(id="2", category=" health "),
-        make(id="3", category="Home"),
-        make(id="4"),
-        make(id="5", category="  "),
-    ]
-    assert categories_of(hs) == ["Health", "Home"]
 
 
 def _list() -> list[Habit]:

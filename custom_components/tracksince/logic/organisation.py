@@ -1,4 +1,4 @@
-"""Ordering, archiving and categories."""
+"""Ordering and archiving."""
 
 from collections.abc import Iterable
 from dataclasses import replace
@@ -25,16 +25,6 @@ def active_habits(habits: Iterable[Habit]) -> list[Habit]:
 def archived_habits(habits: Iterable[Habit]) -> list[Habit]:
     """Archived habits in manual order."""
     return sort_by_order(h for h in habits if h.archived)
-
-
-def categories_of(habits: Iterable[Habit]) -> list[str]:
-    """Distinct non-empty categories (trimmed, case-insensitive), sorted; first spelling wins."""
-    seen: dict[str, str] = {}
-    for h in habits:
-        c = (h.category or "").strip()
-        if c and c.casefold() not in seen:
-            seen[c.casefold()] = c
-    return sorted(seen.values(), key=str.casefold)
 
 
 def next_order(habits: Iterable[Habit]) -> int:

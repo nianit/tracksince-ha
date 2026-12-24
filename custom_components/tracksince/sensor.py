@@ -19,6 +19,7 @@ from homeassistant.helpers.typing import StateType
 
 from .const import SUBENTRY_HABIT
 from .entity import TrackSinceHabitEntity, TrackSincePersonEntity
+from .logic.badhabits import savings
 from .logic.format import Lang, status_text
 from .logic.milestones import current_run, next_milestone
 from .logic.models import Habit
@@ -130,6 +131,24 @@ _BAD_ONLY = (
     ),
 )
 
+_MONEY_SAVED = HabitSensorDescription(
+    key="money_saved",
+    translation_key="money_saved",
+    device_class=SensorDeviceClass.MONETARY,
+    state_class=SensorStateClass.TOTAL,
+    suggested_display_precision=2,
+    value_fn=lambda habit, today: savings(habit, today).money,
+)
+_TIME_SAVED = HabitSensorDescription(
+    key="time_saved",
+    translation_key="time_saved",
+    device_class=SensorDeviceClass.DURATION,
+    native_unit_of_measurement=UnitOfTime.MINUTES,
+    suggested_unit_of_measurement=UnitOfTime.HOURS,
+    state_class=SensorStateClass.TOTAL,
+    value_fn=lambda habit, today: savings(habit, today).minutes,
+)
+
 PERSON_SENSORS = (
     PersonSensorDescription(
         key="total_score",
@@ -149,11 +168,19 @@ PERSON_SENSORS = (
 
 
 def habit_sensor_descriptions(habit: Habit) -> list[HabitSensorDescription]:
-    """The sensors a habit has: good habits get streaks, bad ones clean runs, numeric a progress."""
+    """The sensors a habit has: good habits get streaks, bad ones clean runs, numeric a progress.
+
+    A bad habit with a cost or time per day also gets what has been saved.
+    """
     descriptions = [_DAYS_SINCE, _STATUS]
     descriptions += _GOOD_ONLY if habit.kind == "good" else _BAD_ONLY
     if is_numeric(habit):
         descriptions.append(_TODAY_PROGRESS)
+    if habit.kind == "bad":
+        if habit.cost_per_day:
+            descriptions.append(_MONEY_SAVED)
+        if habit.minutes_per_day:
+            descriptions.append(_TIME_SAVED)
     descriptions += [_POINTS, _NEXT_MILESTONE, _BADGES]
     return descriptions
 
@@ -196,6 +223,8 @@ class TrackSinceHabitSensor(TrackSinceHabitEntity, SensorEntity):
         super().__init__(runtime, subentry_id, description.key)
         self.entity_description = description
         habit = self.habit
+        if description.key == "money_saved":
+            self._attr_native_unit_of_measurement = runtime.hass.config.currency
         if description.key == "days_since":
             # The habit's own icon is the most recognisable one for its main sensor.
             self._attr_icon = habit.icon

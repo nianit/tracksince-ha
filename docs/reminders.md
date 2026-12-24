@@ -66,8 +66,9 @@ ignored.
 
 ## Clearing
 
-Every route that logs a habit fires `tracksince_logged`. When the event is for today (and is not an
-undo) the notifier cancels a pending snooze and sends `message: clear_notification` with the
+Every route that logs a habit fires `tracksince_logged`. When the event is for today and the habit
+needs no more reminders today (a partial amount or an undo still does), the notifier cancels a
+pending snooze and sends `message: clear_notification` with the
 habit's `tag` to the phones, so a reminder disappears after you log from the dashboard too.
 
 ## Android notes

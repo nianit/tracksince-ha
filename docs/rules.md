@@ -20,7 +20,7 @@ Conventions:
 
 `Habit` (`models.py`): `id`, `kind` (`good` or `bad`), `name`, `icon` (an `mdi:` name), `points`,
 `start`, `schedule`, `entries` (`dict[date, Entry]`), `target`, `unit`, `archived`, `order`,
-`category`, `reason`, `cost_per_day`, `minutes_per_day`, `reminders` (`list[time]`), `milestones`
+`reason`, `cost_per_day`, `minutes_per_day`, `reminders` (`list[time]`), `milestones`
 (`dict[level, date earned]`).
 
 `Entry`: `value`, `skip`, `note`, `trigger`, `at` (a `datetime`).
@@ -133,7 +133,8 @@ slipped, due, ok, using the manual order (then name) within a status.
 - `total_score` = sum over all habits.
 - **Level** = `score // 100 + 1`; progress = `(score % 100) / 100`; points to next = `100 - score % 100`.
 - **Archived habits keep their earned points**: `total_score` is summed over whatever habits you pass
-  it, so pass all of them. Everything else treats an archived habit as gone.
+  it, so pass all of them. An archived bad habit's clean days therefore keep counting towards its
+  points. An archived habit earns no new milestones and gets no entities or reminders.
 
 ## Milestones
 
@@ -155,7 +156,7 @@ slipped, due, ok, using the manual order (then name) within a status.
   event's `bonus`). `milestone_bonus` rounds the *sum*, so a habit's total can differ by one point
   from the sum of its events' bonuses when the points are odd.
 - `milestone_message(h, level, lang)` is the celebration text, for example
-  "🏆 Smoking: 30 days clean! +60 points" / "30 dagar ren! +60 poäng"; good habits say "streak" /
+  "🏆 Smoking: 30 days clean! +60 points" / "30 dagar utan återfall! +60 poäng"; good habits say "streak" /
   "i rad", and the points part is left out when the bonus is 0.
 - **Events**: the integration fires `tracksince_milestone` for each award, once. Awards found while
   loading (a new habit with days already clean, a run that passed a level while Home Assistant was
@@ -224,8 +225,7 @@ Assistant layer's job: see [reminders.md](reminders.md).
 - `move_habit(habits, id, "up" | "down")`: swaps a habit with its visible (non-archived) neighbour
   and renumbers every `order` to 0..n-1. At an edge or for an unknown id nothing moves but the
   orders are still normalised. Returns habits in the input order.
-- `active_habits`, `archived_habits`, `categories_of` (distinct trimmed, case-insensitive, sorted),
-  `next_order` (place a new habit last).
+- `active_habits`, `archived_habits`, `next_order` (place a new habit last).
 
 ## Texts
 

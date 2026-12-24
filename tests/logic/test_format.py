@@ -35,8 +35,8 @@ def test_status_text_swedish() -> None:
     assert status_text(make_habit(log=[4]), TODAY, "sv") == "Försenad med 3 dagar"
     assert status_text(make_habit(every=3, log=[1]), TODAY, "sv") == "Nästa om 2 dagar"
     assert status_text(make_habit(skip=[0]), TODAY, "sv") == "Vilodag"
-    assert status_text(make_habit(kind="bad"), TODAY, "sv") == "Ren"
-    assert status_text(make_habit(kind="bad", log=[0]), TODAY, "sv") == "Halkade idag"
+    assert status_text(make_habit(kind="bad"), TODAY, "sv") == "Utan återfall"
+    assert status_text(make_habit(kind="bad", log=[0]), TODAY, "sv") == "Återfall idag"
     assert status_text(make_habit(start=ago(5)), TODAY, "sv") == "Inte påbörjad"
 
 

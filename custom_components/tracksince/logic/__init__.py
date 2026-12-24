@@ -12,7 +12,7 @@ Modules (all stdlib only, Python 3.13+):
 * ``badhabits``  - last slip, clean duration, savings, logging a slip
 * ``reminders``  - which days/times a reminder is due, notification texts
 * ``format``     - short status/goal texts in English and Swedish
-* ``organisation`` - ordering, archiving, categories
+* ``organisation`` - ordering, archiving
 * ``mutations``  - one-tap day actions (done, rest, slip, +1, undo) used by buttons and to-do
 
 Functions never read the clock: they take an explicit ``today: date`` or ``now: datetime``.

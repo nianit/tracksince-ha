@@ -55,8 +55,8 @@ def status_text(h: Habit, today: date, lang: Lang = "en") -> str:
     sv = lang == "sv"
     if h.kind == "bad":
         if status(h, today) == "slipped":
-            return "Halkade idag" if sv else "Slipped today"
-        return "Ren" if sv else "Clean"
+            return "Återfall idag" if sv else "Slipped today"
+        return "Utan återfall" if sv else "Clean"
     if is_skip(h, today):
         return "Vilodag" if sv else "Rest day"
     st = status(h, today)

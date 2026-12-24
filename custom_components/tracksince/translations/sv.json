@@ -6,12 +6,10 @@
         "description": "Skapa en TrackSince-profil för en person i hushållet. Personens vanor lägger du till efteråt från integrationssidan.",
         "data": {
           "name": "Namn",
-          "person": "Personentitet",
           "notify_devices": "Telefoner att notifiera"
         },
         "data_description": {
           "name": "Visas som profilens namn, till exempel personens förnamn.",
-          "person": "Valfritt. Koppla profilen till en person i Home Assistant.",
           "notify_devices": "Valfritt. Mobilappsenheter som får personens påminnelser."
         }
       }
@@ -28,13 +26,11 @@
       "init": {
         "title": "Personinställningar",
         "data": {
-          "person": "Personentitet",
           "notify_devices": "Telefoner att notifiera",
           "notifications_enabled": "Skicka påminnelser",
           "celebrate_milestones": "Fira milstolpar på telefonen"
         },
         "data_description": {
-          "person": "Valfritt. Koppla profilen till en person i Home Assistant.",
           "notify_devices": "Mobilappsenheter som får personens påminnelser.",
           "notifications_enabled": "Stäng av för att behålla vanorna men sluta skicka påminnelser till den här personen.",
           "celebrate_milestones": "Skicka en notis till de valda telefonerna när en vana får en ny milstolpsbricka. Kräver att påminnelser är på."
@@ -57,28 +53,24 @@
             "kind": "Typ",
             "name": "Namn",
             "icon": "Ikon",
-            "points": "Poäng per dag",
-            "category": "Kategori"
+            "points": "Poäng per dag"
           },
           "data_description": {
-            "points": "Poäng för varje dag vanan utförs (bra) eller varje ren dag (dålig).",
-            "category": "Valfritt. Används för att gruppera vanor."
+            "points": "Poäng för varje dag vanan utförs (bra) eller varje dag utan återfall (dålig)."
           }
         },
         "reconfigure": {
           "title": "Redigera vana",
-          "description": "Streaks, historik och startdatum behålls.",
+          "description": "Sviter, historik och startdatum behålls.",
           "data": {
             "name": "Namn",
             "icon": "Ikon",
             "points": "Poäng per dag",
-            "category": "Kategori",
             "archived": "Arkiverad"
           },
           "data_description": {
-            "points": "Poäng för varje dag vanan utförs (bra) eller varje ren dag (dålig).",
-            "category": "Valfritt. Används för att gruppera vanor.",
-            "archived": "Arkiverade vanor behåller sina poäng men döljs i de dagliga listorna."
+            "points": "Poäng för varje dag vanan utförs (bra) eller varje dag utan återfall (dålig).",
+            "archived": "Arkiverade vanor behåller sina poäng men döljs i de dagliga listorna. En arkiverad dålig vanas dagar utan återfall fortsätter att ge poäng."
           }
         },
         "schedule": {
@@ -128,14 +120,14 @@
           "title": "Detaljer",
           "description": "Allt här är valfritt. Kostnad och tid används för att visa hur mycket du sparar.",
           "data": {
-            "clean_days": "Redan ren i (dagar)",
+            "clean_days": "Redan utan återfall i (dagar)",
             "reason": "Varför vill du sluta?",
             "cost_per_day": "Kostnad per dag",
             "minutes_per_day": "Minuter som går åt per dag",
             "reminder_1": "Daglig påminnelse"
           },
           "data_description": {
-            "clean_days": "Räknar dagarna du redan har varit ren, så vanan börjar med så många dagar."
+            "clean_days": "Räknar dagarna du redan har klarat utan återfall, så vanan börjar med så många dagar."
           }
         }
       },
@@ -169,10 +161,16 @@
         "name": "Längsta svit"
       },
       "clean_run": {
-        "name": "Ren period"
+        "name": "Period utan återfall"
       },
       "best_run": {
-        "name": "Längsta rena period"
+        "name": "Längsta period utan återfall"
+      },
+      "money_saved": {
+        "name": "Sparade pengar"
+      },
+      "time_saved": {
+        "name": "Sparad tid"
       },
       "today_progress": {
         "name": "Dagens framsteg"
@@ -207,7 +205,7 @@
         "name": "Ångra idag"
       },
       "slipped": {
-        "name": "Logga återfall"
+        "name": "Återfall"
       }
     },
     "todo": {
@@ -296,7 +294,7 @@
     },
     "rest": {
       "name": "Ta en vilodag",
-      "description": "Markera en dag som vilodag för en bra vana. En vilodag ersätter det som är loggat den dagen och bryter inte serien.",
+      "description": "Markera en dag som vilodag för en bra vana. En vilodag ersätter det som är loggat den dagen och bryter inte sviten.",
       "fields": {
         "day": {
           "name": "Dag",
@@ -305,26 +303,26 @@
       }
     },
     "slip": {
-      "name": "Logga ett halkande",
+      "name": "Logga ett återfall",
       "description": "Logga att en dålig vana inträffade en dag, om du vill med vad som utlöste den och en anteckning.",
       "fields": {
         "day": {
           "name": "Dag",
-          "description": "Dagen för halkandet. Standard är idag; den får inte ligga i framtiden eller före vanans startdag."
+          "description": "Dagen för återfallet. Standard är idag; den får inte ligga i framtiden eller före vanans startdag."
         },
         "trigger": {
           "name": "Utlösare",
-          "description": "Vad som ledde till halkandet, till exempel stress."
+          "description": "Vad som ledde till återfallet, till exempel stress."
         },
         "note": {
           "name": "Anteckning",
-          "description": "Fri text om halkandet."
+          "description": "Fri text om återfallet."
         }
       }
     },
     "undo": {
       "name": "Ångra en dag",
-      "description": "Ta bort det som är loggat en dag: gjort, ett antal, en vilodag eller ett halkande.",
+      "description": "Ta bort det som är loggat en dag: gjort, ett antal, en vilodag eller ett återfall.",
       "fields": {
         "day": {
           "name": "Dag",
@@ -348,7 +346,7 @@
     },
     "get_history": {
       "name": "Hämta historik",
-      "description": "Returnerar de loggade dagarna och aktuella värden (dagar sedan, status, serie, bäst och poäng) för de valda vanorna.",
+      "description": "Returnerar de loggade dagarna och aktuella värden (dagar sedan, status, svit, bäst och poäng) för de valda vanorna.",
       "fields": {
         "start": {
           "name": "Från",

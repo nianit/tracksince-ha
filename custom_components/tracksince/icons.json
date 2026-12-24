@@ -26,6 +26,12 @@
       "best_run": {
         "default": "mdi:trophy-outline"
       },
+      "money_saved": {
+        "default": "mdi:piggy-bank-outline"
+      },
+      "time_saved": {
+        "default": "mdi:timer-check-outline"
+      },
       "today_progress": {
         "default": "mdi:progress-check"
       },

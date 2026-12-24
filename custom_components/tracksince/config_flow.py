@@ -1,6 +1,6 @@
 """Config flow for TrackSince.
 
-* One config entry per person (name, optional ``person`` entity, phones to notify).
+* One config entry per person (name, phones to notify).
 * One config subentry per habit, created and edited with :class:`HabitSubentryFlow`.
 
 The subentry data is the habit *definition* in the format of ``logic.models.definition_to_dict``,
@@ -28,8 +28,6 @@ from homeassistant.helpers.selector import (
     BooleanSelector,
     DeviceSelector,
     DeviceSelectorConfig,
-    EntitySelector,
-    EntitySelectorConfig,
     IconSelector,
     NumberSelector,
     NumberSelectorConfig,
@@ -49,7 +47,6 @@ from .const import (
     CONF_NAME,
     CONF_NOTIFICATIONS_ENABLED,
     CONF_NOTIFY_DEVICES,
-    CONF_PERSON,
     DOMAIN,
     SUBENTRY_HABIT,
 )
@@ -68,7 +65,6 @@ from .logic.models import (
 CONF_KIND = "kind"
 CONF_ICON = "icon"
 CONF_POINTS = "points"
-CONF_CATEGORY = "category"
 CONF_ARCHIVED = "archived"
 CONF_SCHEDULE_TYPE = "schedule_type"
 CONF_EVERY = "every"
@@ -113,7 +109,6 @@ def _select(options: list[str], translation_key: str, *, multiple: bool = False)
 def _settings_fields() -> dict[Any, Any]:
     """Fields shared by the person step and the options flow."""
     return {
-        probatio.Optional(CONF_PERSON): EntitySelector(EntitySelectorConfig(domain="person")),
         probatio.Optional(CONF_NOTIFY_DEVICES): DeviceSelector(
             DeviceSelectorConfig(integration="mobile_app", multiple=True)
         ),
@@ -121,11 +116,8 @@ def _settings_fields() -> dict[Any, Any]:
 
 
 def _settings_from_input(user_input: dict[str, Any]) -> dict[str, Any]:
-    """The person settings stored in the entry options (no ``person`` key when it is empty)."""
-    options: dict[str, Any] = {CONF_NOTIFY_DEVICES: list(user_input.get(CONF_NOTIFY_DEVICES, []))}
-    if person := user_input.get(CONF_PERSON):
-        options[CONF_PERSON] = person
-    return options
+    """The person settings stored in the entry options."""
+    return {CONF_NOTIFY_DEVICES: list(user_input.get(CONF_NOTIFY_DEVICES, []))}
 
 
 class TrackSinceConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -169,7 +161,7 @@ class TrackSinceConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class TrackSinceOptionsFlow(OptionsFlow):
-    """Change the linked ``person`` entity, the phones and whether reminders are sent."""
+    """Change the phones and whether reminders are sent."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
@@ -255,7 +247,6 @@ class HabitSubentryFlow(ConfigSubentryFlow):
         fields[probatio.Required(CONF_NAME)] = str
         fields[probatio.Optional(CONF_ICON)] = IconSelector()
         fields[probatio.Required(CONF_POINTS, default=1)] = _number(1, 100)
-        fields[probatio.Optional(CONF_CATEGORY)] = str
         if not self._is_new:
             fields[probatio.Optional(CONF_ARCHIVED, default=False)] = BooleanSelector()
 
@@ -265,7 +256,6 @@ class HabitSubentryFlow(ConfigSubentryFlow):
                 CONF_NAME: self._existing.name,
                 CONF_ICON: self._existing.icon,
                 CONF_POINTS: self._existing.points,
-                CONF_CATEGORY: self._existing.category,
                 CONF_ARCHIVED: self._existing.archived,
             }
         return self.async_show_form(
@@ -476,7 +466,6 @@ class HabitSubentryFlow(ConfigSubentryFlow):
             "name": values[CONF_NAME],
             "icon": values.get(CONF_ICON) or DEFAULT_ICON,
             "points": int(values[CONF_POINTS]),
-            "category": (values.get(CONF_CATEGORY) or "").strip() or None,
             "archived": bool(values.get(CONF_ARCHIVED, False)),
             "reminders": values["reminders"],
         }

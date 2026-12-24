@@ -77,7 +77,6 @@ class Habit:
     unit: str | None = None
     archived: bool = False
     order: int = 0
-    category: str | None = None
     reason: str | None = None
     cost_per_day: float | None = None
     minutes_per_day: float | None = None
@@ -177,7 +176,6 @@ def definition_to_dict(habit: Habit) -> dict[str, Any]:
     optional: dict[str, Any] = {
         "target": habit.target,
         "unit": habit.unit,
-        "category": habit.category,
         "reason": habit.reason,
         "cost_per_day": habit.cost_per_day,
         "minutes_per_day": habit.minutes_per_day,
@@ -216,7 +214,6 @@ def habit_from_dicts(
         unit=(definition.get("unit") or None) if target is not None else None,
         archived=bool(definition.get("archived", False)),
         order=int(definition.get("order", 0)),
-        category=definition.get("category") or None,
         reason=definition.get("reason") or None,
         cost_per_day=None if cost is None else float(cost),
         minutes_per_day=None if minutes is None else float(minutes),

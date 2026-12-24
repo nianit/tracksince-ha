@@ -1,5 +1,6 @@
 """Sensors per habit and per person."""
 
+from dataclasses import replace
 from datetime import timedelta
 
 from homeassistant.core import HomeAssistant
@@ -64,6 +65,27 @@ async def test_bad_habit_sensors(hass: HomeAssistant, make_entry, setup_entry, e
     # 5 clean days x 2 points, plus the bonus for the 1 and 3 day milestones (2 x 1/2 + 2 x 3/2).
     assert hass.states.get(entity_id("sensor", "bad_id_points")).state == "14"
     assert er.async_get(hass).async_get_entity_id("sensor", DOMAIN, "bad_id_current_streak") is None
+
+
+async def test_savings_sensors_only_when_cost_or_time_is_set(
+    hass: HomeAssistant, make_entry, setup_entry, entity_id
+) -> None:
+    today = dt_util.now().date()
+    hass.config.currency = "SEK"
+    saver = replace(_bad(today), cost_per_day=30, minutes_per_day=30)
+    plain = replace(_bad(today), id="plain_id", name="Snus")
+    await setup_entry(make_entry([saver, plain]))
+
+    money = hass.states.get(entity_id("sensor", "bad_id_money_saved"))
+    assert float(money.state) == 150  # 5 clean days x 30
+    assert money.attributes["unit_of_measurement"] == "SEK"
+    time = hass.states.get(entity_id("sensor", "bad_id_time_saved"))
+    assert float(time.state) == 2.5  # 150 minutes
+    assert time.attributes["unit_of_measurement"] == "h"
+
+    registry = er.async_get(hass)
+    for key in ("money_saved", "time_saved"):
+        assert registry.async_get_entity_id("sensor", DOMAIN, f"plain_id_{key}") is None
 
 
 async def test_numeric_habit_has_a_progress_sensor_in_its_unit(

@@ -35,7 +35,7 @@ newer. (HACS will be possible when the repository is public.)
 ## First setup
 
 1. Settings → Devices & services → **Add integration** → search **TrackSince**.
-2. Enter the person's name. Optionally pick a Home Assistant `person` entity and, under *Phones to
+2. Enter the person's name. Optionally pick, under *Phones to
    notify*, the Companion app device(s) that should get reminders. Repeat the step for each person.
 3. On the TrackSince entry choose **Add habit** (good or bad). Each habit becomes a device with
    sensors and buttons; the person gets a score, a level, a **Today** to-do list and a **History**

@@ -269,6 +269,30 @@ async def test_snooze_is_skipped_when_done_meanwhile(
     assert len(calls) == sent
 
 
+async def test_partial_amount_keeps_the_snooze_and_reaching_the_target_clears_it(
+    hass, freezer, make_entry, setup_entry, phone
+) -> None:
+    device_id, calls = phone()
+    habit = _good(id="water_id", name="Water", target=3, unit="glasses")
+    await _setup(hass, freezer, make_entry, setup_entry, [habit], [device_id])
+    await _advance(hass, freezer, at(8))
+    hass.bus.async_fire(ACTION_EVENT, _button("water_id", "SNOOZE"))
+    hass.bus.async_fire(ACTION_EVENT, _button("water_id", "PLUS"))
+    await hass.async_block_till_done()
+    assert len(calls) == 1  # 1/3: nothing cleared
+
+    await _advance(hass, freezer, at(9))
+    assert len(calls) == 2  # the snoozed reminder still arrives
+
+    hass.bus.async_fire(ACTION_EVENT, _button("water_id", "SNOOZE"))
+    hass.bus.async_fire(ACTION_EVENT, _button("water_id", "DONE"))
+    await hass.async_block_till_done()
+    assert calls[-1].data["message"] == "clear_notification"
+    sent = len(calls)
+    await _advance(hass, freezer, at(10, 1))
+    assert len(calls) == sent
+
+
 async def test_logging_by_another_route_clears_the_notification(
     hass, freezer, make_entry, setup_entry, phone, entity_id
 ) -> None:

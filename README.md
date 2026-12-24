@@ -12,7 +12,7 @@ Not yet run on a live instance; it is tested with automated tests and in CI agai
 ## What you get
 
 * **Per habit** (a device): sensors for days since, status, streak, best, today's progress,
-  points, next milestone and badges, and buttons for Done, Rest day, +1, Undo and Slipped.
+  points, next milestone and badges, money and time saved (bad habits), and buttons for Done, Rest day, +1, Undo and Slipped.
 * **Per person:** total score, level, a **Today** to-do list and a **History** calendar.
 * **Actions and events** for automations: `tracksince.log`, `rest`, `slip`, `undo`, `add_value`,
   `get_history`, and the events `tracksince_logged` and `tracksince_milestone`.
@@ -28,16 +28,16 @@ integration. Step by step, with troubleshooting: **[docs/install.md](docs/instal
 ## First setup
 
 1. Settings → Devices & services → Add integration → **TrackSince**. Enter the person's name;
-   optionally pick a `person` entity and the phones (Companion app devices) for reminders. One
-   entry per person.
+   optionally pick the phones (Companion app devices) for reminders. One entry per person.
 2. On the entry choose **Add habit**:
-   * **Good habit:** name, icon, points per day, optional category, the schedule (every N days,
+   * **Good habit:** name, icon, points per day, the schedule (every N days,
      certain weekdays, or N times per week), an optional daily target with a unit, up to three
      reminder times.
    * **Bad habit:** name, icon, points per clean day, days already clean; optionally a reason,
      cost and minutes lost per day, and a daily reminder time.
 3. Change a habit later from its menu → **Edit habit** (start date, streaks and history are
-   kept); archive it there to hide it while keeping its points.
+   kept); archive it there to hide it while keeping its points (an archived bad habit's clean days
+   keep adding points).
 4. Phones, *Send reminders* and *Celebrate milestones on my phone* are under the entry's
    **Configure**.
 

@@ -43,7 +43,6 @@ async def test_add_good_interval_habit(hass: HomeAssistant, make_entry, setup_en
             "name": "Brush teeth",
             "icon": "mdi:tooth",
             "points": 2,
-            "category": "Health",
         },
         "schedule",
     )
@@ -68,7 +67,6 @@ async def test_add_good_interval_habit(hass: HomeAssistant, make_entry, setup_en
         "archived": False,
         "order": 0,
         "reminders": ["08:00", "20:30"],
-        "category": "Health",
     }
 
     # Adding a habit reloads the entry, which then knows the new habit.

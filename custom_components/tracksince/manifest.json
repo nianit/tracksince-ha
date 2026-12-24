@@ -1,6 +1,7 @@
 {
   "domain": "tracksince",
   "name": "TrackSince",
+  "after_dependencies": ["mobile_app"],
   "codeowners": ["@nianit"],
   "config_flow": true,
   "dependencies": [],

@@ -15,21 +15,17 @@ async def test_create_person(hass: HomeAssistant) -> None:
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {"name": "Niclas", "person": "person.niclas", "notify_devices": ["device_1", "device_2"]},
+        {"name": "Niclas", "notify_devices": ["device_1", "device_2"]},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Niclas"
     assert result["data"] == {"name": "Niclas"}
-    assert result["options"] == {
-        "person": "person.niclas",
-        "notify_devices": ["device_1", "device_2"],
-    }
+    assert result["options"] == {"notify_devices": ["device_1", "device_2"]}
 
     entry = result["result"]
     await hass.async_block_till_done()
     assert entry.unique_id == "niclas"
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.runtime_data.person_entity_id == "person.niclas"
     assert entry.runtime_data.notify_device_ids == ["device_1", "device_2"]
     assert entry.runtime_data.habits == {}
 
@@ -41,7 +37,6 @@ async def test_create_person_with_name_only(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["options"] == {"notify_devices": []}
     await hass.async_block_till_done()
-    assert result["result"].runtime_data.person_entity_id is None
 
 
 async def test_blank_name_is_rejected(hass: HomeAssistant) -> None:
@@ -65,14 +60,13 @@ async def test_duplicate_person_aborts(hass: HomeAssistant, make_entry) -> None:
 
 
 async def test_options_flow_changes_settings(hass: HomeAssistant, make_entry, setup_entry) -> None:
-    entry = make_entry(options={"person": "person.niclas", "notify_devices": ["device_1"]})
+    entry = make_entry(options={"notify_devices": ["device_1"]})
     await setup_entry(entry)
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "init"
 
-    # Clearing the person leaves it out of the options.
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"notify_devices": ["device_2", "device_3"]}
     )
@@ -86,7 +80,6 @@ async def test_options_flow_changes_settings(hass: HomeAssistant, make_entry, se
     # Changed options reload the entry.
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.runtime_data.person_entity_id is None
     assert entry.runtime_data.notify_device_ids == ["device_2", "device_3"]
 
 

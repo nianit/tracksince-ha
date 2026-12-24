@@ -27,7 +27,6 @@ from .const import (
     ACTION_DONE,
     ACTION_REST,
     ACTION_SLIP,
-    ACTION_UNDO,
     ACTION_VALUE,
     CONF_CELEBRATE_MILESTONES,
     CONF_NOTIFICATIONS_ENABLED,
@@ -82,8 +81,8 @@ BUTTON_TITLES: dict[Lang, dict[str, str]] = {
         BTN_REST: "Vilodag",
         BTN_SNOOZE: "Snooza 1 h",
         BTN_PLUS: "+1",
-        BTN_CLEAN: "Fortfarande ren ✓",
-        BTN_SLIP: "Halkade",
+        BTN_CLEAN: "Inget återfall ✓",
+        BTN_SLIP: "Återfall",
     },
 }
 
@@ -274,15 +273,18 @@ class TrackSinceNotifier:
 
     @callback
     def _async_handle_logged(self, event: Event) -> None:
-        """A habit was logged (button, to-do list, action, notification): clear its reminder."""
+        """A habit was logged by any route: clear its reminder once none is needed."""
         data = event.data
-        if data.get("entry_id") != self.runtime.entry.entry_id or data.get("action") == ACTION_UNDO:
+        if data.get("entry_id") != self.runtime.entry.entry_id:
             return
         habit_id = data.get("habit_id")
         if (
             data.get("day") != self.runtime.today().isoformat()
             or habit_id not in self.runtime.habits
         ):
+            return
+        # A partial amount (3/8) or an undo leaves the habit due: keep the reminder and snooze.
+        if is_due_now(self.runtime.habits[habit_id], self.runtime.now()):
             return
         if (snooze := self._snoozes.pop(habit_id, None)) is not None:
             snooze()

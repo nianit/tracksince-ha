@@ -18,21 +18,21 @@ supplies `today`/`now` (Home Assistant's local time zone) and persists the resul
 
 ## Entries and subentries
 
-* **Config entry = one person.** `data = {"name": ...}`; `options = {"person": "person.x",
-  "notify_devices": [<device ids>], "notifications_enabled": true}` (`person` is left out when
-  empty; `notifications_enabled` is written by the options flow, default true). The unique id is the
+* **Config entry = one person.** `data = {"name": ...}`; `options = {"notify_devices": [<device ids>],
+  "notifications_enabled": true}` (`notifications_enabled` is written by the options flow, default
+  true). The unique id is the
   slugified name, so the same name cannot be added twice. The **Configure** button opens the
   options flow, which replaces the options.
 * **Config subentry (type `habit`) = one habit.** `subentry.data` is the habit *definition* in the
   format of `logic.models.definition_to_dict`: `kind`, `name`, `icon`, `points`, `start`,
   `schedule`, `archived`, `order`, `reminders` (`["HH:MM"]`) and, when set, `target`, `unit`,
-  `category`, `reason`, `cost_per_day`, `minutes_per_day`. The subentry unique id is the slugified
+  `reason`, `cost_per_day`, `minutes_per_day`. The subentry unique id is the slugified
   habit name (unique within the person); the title is the name.
 
 `HabitSubentryFlow` builds the definition through the logic dataclasses, so rules like "a habit
 without a target has no unit" live in one place:
 
-* Add (`user`): basics (kind, name, icon, points, category) → good: schedule type → every N days /
+* Add (`user`): basics (kind, name, icon, points) → good: schedule type → every N days /
   weekdays / times per week → target, unit and up to three reminders; bad: days already clean,
   reason, cost, minutes and one reminder. A new good habit starts today; a bad habit starts
   `clean_days` ago. `order` is the number of existing habits.
@@ -112,7 +112,8 @@ list is in [entities.md](entities.md).
   `event` is always `None` (history only), so the state is always `off`.
 * **Archived habits** get no entities. Setup removes the device (and with it any entities) of
   archived habits, so archiving in *Edit habit* cleans up after the reload, and un-archiving
-  recreates them. Their points stay in the person's score and their history stays in the calendar.
+  recreates them. Their points stay in the person's score (an archived
+  bad habit's clean days keep counting) and their history stays in the calendar.
 * **Translations:** names live under `entity.<platform>.<key>.name` (plus `state` for the status
   enum and `exceptions`); `icons.json` has an icon per key and per status state. The days-since
   sensor uses the habit's own icon.

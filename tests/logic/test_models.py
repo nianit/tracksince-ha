@@ -93,7 +93,6 @@ def test_definition_round_trip() -> None:
         unit="glasses",
         archived=True,
         order=3,
-        category="Health",
         reason="Feel better",
         cost_per_day=2.5,
         minutes_per_day=10,
@@ -108,7 +107,7 @@ def test_definition_round_trip() -> None:
 
 def test_definition_omits_unset_optional_fields() -> None:
     data = definition_to_dict(make_habit(start=date(2026, 9, 1)))
-    for key in ("target", "unit", "category", "reason", "cost_per_day", "minutes_per_day"):
+    for key in ("target", "unit", "reason", "cost_per_day", "minutes_per_day"):
         assert key not in data
 
 

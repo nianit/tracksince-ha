@@ -84,8 +84,11 @@ def next_milestone(h: Habit, today: date) -> NextMilestone | None:
 def award_milestones(h: Habit, today: date) -> Habit:
     """Add every level <= the current run that is not yet earned, dated ``today``.
 
-    Earned milestones are never removed. Returns the *same object* when nothing is new.
+    Earned milestones are never removed. Archived habits earn no new ones. Returns the *same
+    object* when nothing is new.
     """
+    if h.archived:
+        return h
     run = current_run(h, today)
     fresh = [lv for lv in MILESTONE_LEVELS if lv <= run and lv not in h.milestones]
     if not fresh:
@@ -106,7 +109,7 @@ def milestone_message(h: Habit, level: int, lang: Lang = "en") -> str:
     label = milestone_label(level, lang)
     bonus = level_bonus(h.points, level)
     if lang == "sv":
-        what = f"{label} ren" if h.kind == "bad" else f"{label} i rad"
+        what = f"{label} utan återfall" if h.kind == "bad" else f"{label} i rad"
         extra = f" +{bonus} poäng" if bonus > 0 else ""
     else:
         what = f"{label} clean" if h.kind == "bad" else f"{label} streak"

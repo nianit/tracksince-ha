@@ -85,6 +85,11 @@ def test_award_is_idempotent_and_returns_the_same_object_when_nothing_is_new() -
     assert award_milestones(none, TODAY) is none
 
 
+def test_archived_habits_earn_no_new_milestones() -> None:
+    archived = clean(35, archived=True)
+    assert award_milestones(archived, TODAY) is archived
+
+
 # ---------- bonus and scoring ----------
 
 
@@ -157,7 +162,7 @@ def test_milestone_message_good_and_bad_in_both_languages():
     bad = Habit(id="b", kind="bad", name="Smoking", start=date(2026, 1, 1), points=4)
     good = Habit(id="g", kind="good", name="Stretch", start=date(2026, 1, 1), points=2)
     assert milestone_message(bad, 30, "en") == "🔥 Smoking: 30 days clean! +60 points"
-    assert milestone_message(bad, 30, "sv") == "🔥 Smoking: 30 dagar ren! +60 poäng"
+    assert milestone_message(bad, 30, "sv") == "🔥 Smoking: 30 dagar utan återfall! +60 poäng"
     assert milestone_message(good, 7, "en") == "🍀 Stretch: 1 week streak! +7 points"
     assert milestone_message(good, 7, "sv") == "🍀 Stretch: 1 vecka i rad! +7 poäng"
     free = Habit(id="f", kind="good", name="X", start=date(2026, 1, 1), points=0)

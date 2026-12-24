@@ -31,7 +31,6 @@ from .const import (
     ACTION_VALUE,
     CONF_NAME,
     CONF_NOTIFY_DEVICES,
-    CONF_PERSON,
     EVENT_LOGGED,
     EVENT_MILESTONE,
     MIDNIGHT_REFRESH_SECOND,
@@ -73,10 +72,6 @@ class TrackSinceRuntime:
     @property
     def name(self) -> str:
         return str(self.entry.data.get(CONF_NAME, self.entry.title))
-
-    @property
-    def person_entity_id(self) -> str | None:
-        return self.entry.options.get(CONF_PERSON) or None
 
     @property
     def notify_device_ids(self) -> list[str]:
