@@ -15,7 +15,13 @@ from custom_components.tracksince.logic.milestones import (
     new_awards,
     next_milestone,
 )
-from custom_components.tracksince.logic.models import Entry, Habit
+from custom_components.tracksince.logic.models import (
+    Entry,
+    Habit,
+    IntervalSchedule,
+    PerWeekSchedule,
+    WeekdaysSchedule,
+)
 from custom_components.tracksince.logic.scoring import habit_score, total_score
 
 
@@ -130,9 +136,11 @@ def test_new_awards_lists_levels_added_between_two_snapshots() -> None:
 
 
 def test_milestone_labels_in_both_languages() -> None:
-    assert milestone_label(7) == "1 week"
-    assert milestone_label(7, "sv") == "1 vecka"
-    assert milestone_label(400) == "400 days"
+    daily = make()
+    assert milestone_label(daily, 7) == "1 week"
+    assert milestone_label(daily, 7, "sv") == "1 vecka"
+    assert milestone_label(daily, 400) == "400 days"
+    assert milestone_label(clean(1), 7) == "1 week"
 
 
 def test_level_bonus_rounds_half_up():
@@ -154,3 +162,15 @@ def test_milestone_message_good_and_bad_in_both_languages():
     assert milestone_message(good, 7, "sv") == "🍀 Stretch: 1 vecka i rad! +7 poäng"
     free = Habit(id="f", kind="good", name="X", start=date(2026, 1, 1), points=0)
     assert milestone_message(free, 7) == "🍀 X: 1 week streak!"
+
+
+def test_non_daily_good_habits_count_times_not_days() -> None:
+    from custom_components.tracksince.logic.milestones import milestone_message
+
+    for schedule in (IntervalSchedule(7), WeekdaysSchedule((0,)), PerWeekSchedule(1)):
+        h = make(name="Call", points=1, schedule=schedule)
+        assert milestone_label(h, 1) == "1 time"
+        assert milestone_label(h, 7) == "7 times"
+        assert milestone_label(h, 1, "sv") == "1 gång"
+        assert milestone_message(h, 7) == "🍀 Call: 7 times in a row! +4 points"
+        assert milestone_message(h, 7, "sv") == "🍀 Call: 7 gånger i rad! +4 poäng"

@@ -223,9 +223,6 @@
     "habit_not_found": {
       "message": "The habit \"{habit}\" was not found or is archived."
     },
-    "todo_not_editable": {
-      "message": "Habits cannot be added to or removed from this list. Add or edit habits on the TrackSince integration page."
-    },
     "target_required": {
       "message": "Choose a TrackSince habit as the target: a habit device or one of its entities."
     },

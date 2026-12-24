@@ -46,7 +46,7 @@ def _weekday_break(h: Habit, a: date, b: date) -> bool:
 
 
 def _skips_between(h: Habit, a: date, b: date) -> int:
-    return sum(1 for d in h.entries if is_skip(h, d) and a < d < b)
+    return sum(is_skip(h, add_days(a, i)) for i in range(1, days_between(a, b)))
 
 
 def _first_entry_day(h: Habit) -> date | None:
@@ -103,7 +103,9 @@ def _chain_runs(h: Habit) -> list[Run]:
             if isinstance(h.schedule, WeekdaysSchedule):
                 linked = not _weekday_break(h, prev, k)
             else:
-                linked = days_between(prev, k) - _skips_between(h, prev, k) <= every
+                gap = days_between(prev, k)
+                # Rest days only matter (and are only counted) when the gap is too long.
+                linked = gap <= every or gap - _skips_between(h, prev, k) <= every
         if linked:
             last = result[-1]
             result[-1] = Run(last.start, k, last.length + 1)

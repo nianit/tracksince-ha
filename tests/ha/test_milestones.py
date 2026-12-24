@@ -2,6 +2,7 @@
 
 from datetime import date, timedelta
 
+import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
@@ -12,7 +13,7 @@ from pytest_homeassistant.common import (
 )
 
 from custom_components.tracksince.const import EVENT_MILESTONE
-from custom_components.tracksince.logic.models import Entry, Habit
+from custom_components.tracksince.logic.models import Entry, Habit, IntervalSchedule
 from custom_components.tracksince.logic.schedule import toggle_day
 
 MILESTONE_TAG = "tracksince_milestone_"
@@ -202,6 +203,32 @@ async def test_celebration_is_off_when_notifications_are_off(
     )
     await _log_today(hass, entry, "good_id")
     assert _celebrations(calls) == []
+
+
+async def test_many_levels_at_once_give_one_notification(
+    hass: HomeAssistant, make_entry, setup_entry
+) -> None:
+    today = dt_util.now().date()
+    events = async_capture_events(hass, EVENT_MILESTONE)
+    device_id, calls = _phone(hass)
+    await setup_entry(make_entry([_clean(today, 400)], options={"notify_devices": [device_id]}))
+
+    assert len(events) == 9
+    assert [c.data["message"] for c in _celebrations(calls)] == [
+        "👑 Sugar: 1 year clean! +1825 points"
+    ]
+
+
+@pytest.mark.parametrize(("language", "unit"), [("en", "times"), ("sv", "gånger")])
+async def test_next_milestone_of_a_weekly_habit_counts_times(
+    hass: HomeAssistant, make_entry, setup_entry, entity_id, language: str, unit: str
+) -> None:
+    today = dt_util.now().date()
+    hass.config.language = language
+    await setup_entry(make_entry([_streaker(today, schedule=IntervalSchedule(7))]))
+
+    state_id = entity_id("sensor", "good_id_next_milestone")
+    assert hass.states.get(state_id).attributes["unit_of_measurement"] == unit
 
 
 async def test_next_milestone_and_badges_sensors(

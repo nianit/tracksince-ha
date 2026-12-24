@@ -5,8 +5,8 @@ from dataclasses import dataclass, replace
 from datetime import date
 
 from ._util import round_half_up
-from .format import Lang
-from .models import Habit
+from .format import Lang, plural
+from .models import Habit, IntervalSchedule
 from .schedule import days_since
 from .streaks import current_streak
 
@@ -50,7 +50,16 @@ MILESTONE_EMOJI: dict[int, str] = {
 }
 
 
-def milestone_label(level: int, lang: Lang = "en") -> str:
+def counts_days(h: Habit) -> bool:
+    """Is the run in days? Other good habits count the times they were done."""
+    return h.kind == "bad" or (isinstance(h.schedule, IntervalSchedule) and h.schedule.every == 1)
+
+
+def milestone_label(h: Habit, level: int, lang: Lang = "en") -> str:
+    if not counts_days(h):
+        if lang == "sv":
+            return plural(level, lang, "gång", "gånger")
+        return plural(level, lang, "time", "times")
     labels = MILESTONE_LABELS[lang]
     if level in labels:
         return labels[level]
@@ -104,13 +113,14 @@ def level_bonus(points: int, level: int) -> int:
 
 def milestone_message(h: Habit, level: int, lang: Lang = "en") -> str:
     """Celebration text, e.g. "🏆 Smoking: 30 days clean! +60 points" (no points part if 0)."""
-    label = milestone_label(level, lang)
+    label = milestone_label(h, level, lang)
     bonus = level_bonus(h.points, level)
     if lang == "sv":
         what = f"{label} utan återfall" if h.kind == "bad" else f"{label} i rad"
         extra = f" +{bonus} poäng" if bonus > 0 else ""
     else:
-        what = f"{label} clean" if h.kind == "bad" else f"{label} streak"
+        run = "streak" if counts_days(h) else "in a row"
+        what = f"{label} clean" if h.kind == "bad" else f"{label} {run}"
         extra = f" +{bonus} points" if bonus > 0 else ""
     return f"{milestone_emoji(level)} {h.name}: {what}!{extra}"
 

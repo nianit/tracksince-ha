@@ -28,12 +28,3 @@ class TrackSinceStore(Store[dict[str, Any]]):
             f"{DOMAIN}.{entry_id}",
             minor_version=STORAGE_MINOR_VERSION,
         )
-
-    async def _async_migrate_func(
-        self,
-        old_major_version: int,
-        old_minor_version: int,
-        old_data: dict[str, Any],
-    ) -> dict[str, Any]:
-        """Migrate older storage to the current version (nothing to migrate yet)."""
-        return old_data

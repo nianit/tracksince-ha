@@ -223,9 +223,6 @@
     "habit_not_found": {
       "message": "Vanan ”{habit}” hittades inte eller är arkiverad."
     },
-    "todo_not_editable": {
-      "message": "Vanor kan inte läggas till eller tas bort i den här listan. Lägg till eller ändra vanor på TrackSince-integrationens sida."
-    },
     "target_required": {
       "message": "Välj en TrackSince-vana som mål: en vanans enhet eller någon av dess entiteter."
     },

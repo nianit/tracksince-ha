@@ -2,11 +2,14 @@
 
 Items are the person's non-archived good habits that are due, overdue, done or rested today
 (``logic.schedule.is_on_today``). Checking an item logs it for today (a numeric habit gets its full
-target); unchecking removes today's entry. Items cannot be created, renamed or deleted: habits are
-managed under the integration's *Add habit* / *Edit habit*.
+target); unchecking puts back what was there before, or removes today's entry. Items cannot be
+created, renamed or deleted: habits are managed under the integration's *Add habit* / *Edit habit*.
 """
 
 from __future__ import annotations
+
+from dataclasses import replace
+from datetime import date
 
 from homeassistant.components.todo import (
     TodoItem,
@@ -21,7 +24,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .const import ACTION_DONE, ACTION_UNDO, DOMAIN
 from .entity import TrackSincePersonEntity, language_of
 from .logic.format import progress_text, status_text
-from .logic.models import Habit
+from .logic.models import Entry, Habit
 from .logic.mutations import mark_done, undo_day
 from .logic.schedule import is_done, is_numeric, is_on_today, is_skip
 from .logic.scoring import sort_by_attention
@@ -46,6 +49,9 @@ class TrackSinceTodayList(TrackSincePersonEntity, TodoListEntity):
 
     def __init__(self, runtime: TrackSinceRuntime) -> None:
         super().__init__(runtime, "today")
+        # What the day held before an item was checked, by habit id.
+        # shortcut: forgotten on restart, store it if anyone misses it
+        self._before_check: dict[str, tuple[date, Entry | None]] = {}
 
     async def async_added_to_hass(self) -> None:
         self._refresh_items()
@@ -79,7 +85,7 @@ class TrackSinceTodayList(TrackSincePersonEntity, TodoListEntity):
         )
 
     async def async_update_todo_item(self, item: TodoItem) -> None:
-        """Check (log today) or uncheck (remove today's entry) a habit."""
+        """Check (log today) or uncheck (back to what today held before) a habit."""
         habit = self.runtime.habits.get(item.uid or "")
         if habit is None or habit.archived:
             raise ServiceValidationError(
@@ -88,29 +94,26 @@ class TrackSinceTodayList(TrackSincePersonEntity, TodoListEntity):
                 translation_placeholders={"habit": item.summary or item.uid or ""},
             )
         now = self.runtime.now()
+        today = now.date()
         if item.status == TodoItemStatus.COMPLETED:
+            if not (is_done(habit, today) or is_skip(habit, today)):
+                self._before_check[habit.id] = (today, habit.entries.get(today))
             self.runtime.async_update_habit(
                 habit.id,
-                lambda h: mark_done(h, now.date(), now),
+                lambda h: mark_done(h, today, now),
                 action=ACTION_DONE,
-                day=now.date(),
+                day=today,
             )
         elif item.status == TodoItemStatus.NEEDS_ACTION:
+            day, entry = self._before_check.pop(habit.id, (None, None))
+            restore = entry if day == today and is_done(habit, today) else None
             self.runtime.async_update_habit(
                 habit.id,
-                lambda h: undo_day(h, now.date(), now),
+                lambda h: (
+                    undo_day(h, today, now)
+                    if restore is None
+                    else replace(h, entries={**h.entries, today: restore})
+                ),
                 action=ACTION_UNDO,
-                day=now.date(),
+                day=today,
             )
-
-    async def async_create_todo_item(self, item: TodoItem) -> None:
-        raise self._not_editable()
-
-    async def async_delete_todo_items(self, uids: list[str]) -> None:
-        raise self._not_editable()
-
-    @staticmethod
-    def _not_editable() -> ServiceValidationError:
-        return ServiceValidationError(
-            translation_domain=DOMAIN, translation_key="todo_not_editable"
-        )

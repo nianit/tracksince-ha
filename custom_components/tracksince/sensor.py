@@ -21,7 +21,7 @@ from .const import SUBENTRY_HABIT
 from .entity import TrackSinceHabitEntity, TrackSincePersonEntity, language_of
 from .logic.badhabits import savings
 from .logic.format import status_text
-from .logic.milestones import current_run, next_milestone
+from .logic.milestones import counts_days, current_run, next_milestone
 from .logic.models import Habit
 from .logic.schedule import days_since, is_numeric, is_skip, status, value_on
 from .logic.scoring import habit_score, level, total_score
@@ -229,6 +229,9 @@ class TrackSinceHabitSensor(TrackSinceHabitEntity, SensorEntity):
         if description.key == "today_progress":
             # Numeric habits count in their own unit ("glasses"); a habit without a unit has none.
             self._attr_native_unit_of_measurement = habit.unit
+        if description.key == "next_milestone" and not counts_days(habit):
+            sv = language_of(runtime.hass) == "sv"
+            self._attr_native_unit_of_measurement = "gånger" if sv else "times"
 
     @property
     def native_value(self) -> StateType:

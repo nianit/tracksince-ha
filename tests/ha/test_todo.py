@@ -6,7 +6,9 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant.common import async_capture_events
 
+from custom_components.tracksince.const import EVENT_LOGGED
 from custom_components.tracksince.logic.models import (
     Entry,
     Habit,
@@ -118,6 +120,38 @@ async def test_unchecking_an_item_removes_todays_entry(
 
     assert today not in entry.runtime_data.habits["done_id"].entries
     assert (await _items(hass, todo))["done_id"]["status"] == "needs_action"
+
+
+@pytest.mark.parametrize("before", [3, 0])
+async def test_unchecking_puts_back_the_partial_amount(
+    hass: HomeAssistant, make_entry, setup_entry, entity_id, before: int
+) -> None:
+    today = dt_util.now().date()
+    habit = Habit(
+        id="water_id",
+        kind="good",
+        name="Water",
+        start=today,
+        target=8,
+        entries={today: Entry(value=before)} if before else {},
+    )
+    entry = await setup_entry(make_entry([habit]))
+    todo = entity_id("todo", f"{entry.entry_id}_today")
+    events = async_capture_events(hass, EVENT_LOGGED)
+
+    for status in ("completed", "needs_action"):
+        await hass.services.async_call(
+            "todo",
+            "update_item",
+            {"entity_id": todo, "item": "water_id", "status": status},
+            blocking=True,
+        )
+    await hass.async_block_till_done()
+
+    habit = entry.runtime_data.habits["water_id"]
+    assert value_on(habit, today) == before
+    assert (today in habit.entries) is bool(before)
+    assert [event.data["action"] for event in events] == ["done", "undo"]
 
 
 async def test_a_rest_day_counts_as_handled(

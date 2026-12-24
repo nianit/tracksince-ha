@@ -264,7 +264,7 @@ class TrackSinceRuntime:
                     "habit_name": habit.name,
                     "kind": habit.kind,
                     "level": award.level,
-                    "label": milestone_label(award.level, "en"),
+                    "label": milestone_label(habit, award.level, "en"),
                     "day": habit.milestones[award.level].isoformat(),
                     "bonus": level_bonus(habit.points, award.level),
                 },

@@ -174,8 +174,8 @@ with days already clean fires every level it passes at once, lowest first.
 | `habit_id` | The habit's id (as in `get_history`). |
 | `habit_name` | The habit's name. |
 | `kind` | `good` or `bad`. |
-| `level` | The level reached, in days: 1, 3, 7, 14, 30, 60, 90, 180 or 365. |
-| `label` | English label, for example `1 week`. |
+| `level` | The level reached: 1, 3, 7, 14, 30, 60, 90, 180 or 365. Days for bad habits and good habits to do every day, otherwise times done. |
+| `label` | English label, for example `1 week`, or `7 times` when `level` counts times. |
 | `day` | The day the badge was awarded, ISO date. |
 | `bonus` | Bonus points of this badge: points per day × level ÷ 2, rounded half up. |
 

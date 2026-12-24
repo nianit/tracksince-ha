@@ -27,7 +27,7 @@ badges, but an archived bad habit's clean days keep counting towards its points.
 | `time_saved` | `sensor.sugar_time_saved` | Clean days × minutes per day, shown in hours. | bad habits with minutes per day |
 | `today_progress` | `sensor.water_today_progress` | Amount logged today, in the habit's unit (for example `glasses`). | good habits with a daily target |
 | `points` | `sensor.stretch_points` | The habit's score: points per done (good) or clean (bad) day plus milestone bonuses. | every habit |
-| `next_milestone` | `sensor.stretch_next_milestone` | Days until the next milestone level (1, 3, 7, 14, 30, 60, 90, 180, 365); unknown once the 1 year badge is earned. Unit `d`. | every habit |
+| `next_milestone` | `sensor.stretch_next_milestone` | Days until the next milestone level (1, 3, 7, 14, 30, 60, 90, 180, 365), or times left for a good habit that is not to be done every day; unknown once the current run is at 365 or more. Unit `d`, or `times` (`gånger` in Swedish). | every habit |
 | `badges` | `sensor.stretch_badges` | How many milestone badges the habit has earned. | every habit |
 
 ## Habit buttons
@@ -50,7 +50,7 @@ first slip's trigger and note. Undoing is a separate button.
 |---|---|---|
 | `total_score` | `sensor.niclas_total_score` | Sum of all habit scores, archived habits included. |
 | `level` | `sensor.niclas_level` | Level = score ÷ 100 + 1. |
-| `today` (to-do) | `todo.niclas_today` | Today's checklist: the person's non-archived good habits that are due, overdue, done or rested today, most urgent first. The state is the number of unchecked items. Item uid = the habit's subentry id; a numeric habit shows its progress ("Water (3/8 glasses)"). Ticking logs today (numeric: the full target), unticking removes today's entry; a rest day shows as ticked. Items cannot be added, renamed or removed here. Works with `todo.update_item` and `todo.get_items`. |
+| `today` (to-do) | `todo.niclas_today` | Today's checklist: the person's non-archived good habits that are due, overdue, done or rested today, most urgent first. The state is the number of unchecked items. Item uid = the habit's subentry id; a numeric habit shows its progress ("Water (3/8 glasses)"). Ticking logs today (numeric: the full target), unticking puts back what was logged before (such as 3 of 8 glasses; forgotten after a restart) or removes today's entry; a rest day shows as ticked. Items cannot be added, renamed or removed here. Works with `todo.update_item` and `todo.get_items`. |
 | `history` (calendar) | `calendar.niclas_history` | History as all-day events: `✓ <habit>` done days (numeric habits only when the target was reached, description "8/8 glasses"), `💤 <habit>` rest days and `✕ <habit>` slips (description: trigger and note). Includes archived habits. The calendar has no "next event", so its state is always `off`; use `calendar.get_events` or the calendar view. |
 
 All entities refresh when something is logged (by any route) and at midnight, so statuses, days

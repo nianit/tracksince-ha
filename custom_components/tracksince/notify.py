@@ -206,16 +206,8 @@ class TrackSinceNotifier:
         for timer in self._timers.values():
             timer()
         self._timers.clear()
-        if not self.enabled:
-            return
-        now = self.runtime.now()
-        for habit_id, habit in self.runtime.habits.items():
-            when = next_reminder(habit, now)
-            if when is None:
-                continue
-            self._timers[habit_id] = async_track_point_in_time(
-                self.hass, self._make_fire(habit_id, when), when
-            )
+        for habit_id in self.runtime.habits:
+            self._async_reschedule_habit(habit_id)
 
     def _make_fire(self, habit_id: str, when: datetime) -> Callable[[datetime], None]:
         @callback
@@ -293,8 +285,8 @@ class TrackSinceNotifier:
     def _async_handle_milestone(self, event: Event) -> None:
         """Send a plain notification (no buttons) for a new milestone, if enabled.
 
-        Several levels reached at once (a new habit with days already clean) share one tag, so
-        the phone ends up showing the highest level.
+        Several levels reached at once (a new habit with days already clean) give one
+        notification, for the highest level.
         """
         data = event.data
         if data.get("entry_id") != self.runtime.entry.entry_id:
@@ -304,6 +296,9 @@ class TrackSinceNotifier:
         habit = self.runtime.habits.get(data.get("habit_id", ""))
         level = data.get("level")
         if habit is None or not isinstance(level, int):
+            return
+        # All new levels are stored before their events fire.
+        if level != max(habit.milestones):
             return
         data_out: dict[str, Any] = {
             "tag": milestone_tag(habit.id),
